@@ -1,0 +1,861 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Mock Test CELPIP — Reading Avanzado (Temporizadores, Guardado, Descarga)</title>
+  <style>
+    body{font-family:Arial,Helvetica,sans-serif;max-width:1100px;margin:18px auto;padding:0 14px;color:#111;line-height:1.5}
+    h1{font-size:1.6rem;margin-bottom:6px}
+    .note{background:#f0f7ff;border-left:5px solid #2b7be9;padding:10px 12px;margin-bottom:14px}
+    .section-header{display:flex;align-items:center;gap:12px;margin-top:18px;margin-bottom:6px}
+    .section-header h2{font-size:1.05rem;margin:0}
+    .timer{background:#fff;border:1px solid #e2e8f0;padding:8px;border-radius:6px}
+    .passage{background:#fcfdff;border-left:4px solid #cfe3ff;padding:12px;margin-bottom:10px}
+    .passage p{margin:8px 0}
+    .question{border:1px solid #e2e8f0;padding:12px;margin-bottom:10px;border-radius:6px;background:#fff}
+    .qtitle{font-weight:600;margin-bottom:8px}
+    label{display:block;margin:6px 0;cursor:pointer}
+    input[type="text"], textarea, select{width:100%;padding:8px;box-sizing:border-box;margin-top:6px}
+    .controls{display:flex;gap:10px;align-items:center;margin:18px 0;flex-wrap:wrap}
+    button{background:#0066cc;color:white;border:none;padding:10px 14px;border-radius:6px;cursor:pointer}
+    button.secondary{background:#6b7280}
+    button.ghost{background:transparent;color:#0066cc;border:1px solid #cfe7ff}
+    .result{padding:12px;background:#eef8ff;border:1px solid #cde7ff;border-radius:6px;display:none;margin-bottom:12px}
+    .answers{display:none;background:#fbfbfb;border:1px dashed #ddd;padding:10px;border-radius:6px}
+    .small{font-size:0.92rem;color:#444}
+    .hint{font-size:0.9rem;color:#666;margin-top:6px}
+    .correct{color:green;font-weight:700}
+    .wrong{color:#c62828;font-weight:700}
+    .meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .part-controls{display:flex;gap:8px;align-items:center}
+    .disabled{opacity:0.6;pointer-events:none}
+    @media (max-width:720px){.controls{flex-direction:column;align-items:flex-start}}
+  </style>
+</head>
+<body>
+  <h1>Mock Test CELPIP — Reading (Avanzado)</h1>
+  <div class="note">
+    <div class="small">
+      Simulación avanzada: 56 preguntas organizadas en secciones (pasajes y preguntas sueltas). 
+      - Temporizadores por sección (al agotarse se bloquean las preguntas de esa sección). 
+      - Guardado automático (localStorage). 
+      - Descarga del HTML actual. 
+      - Envío con cálculo de puntaje. 
+      Practica con ritmo real y revisa tus respuestas.  
+    </div>
+  </div>
+
+  <div class="meta">
+    <div><strong>Estado guardado:</strong> <span id="saveStatus">Cargando...</span></div>
+    <div><button id="downloadBtn" class="ghost">Descargar test (.html)</button></div>
+    <div><button id="clearStorage" class="secondary">Borrar guardado</button></div>
+  </div>
+
+  <form id="testForm">
+
+    <!-- SECTION controls & timers -->
+    <div class="section-header">
+      <h2>Parte 1 — Passage A (8 preguntas)</h2>
+      <div class="timer" id="timer1">Tiempo: <span id="t1">12:00</span></div>
+      <div class="part-controls">
+        <button type="button" data-part="1" class="startPart">Iniciar</button>
+        <button type="button" data-part="1" class="pausePart">Pausar</button>
+        <button type="button" data-part="1" class="resetPart">Reset</button>
+      </div>
+    </div>
+
+    <!-- Passage A -->
+    <div class="passage" id="passage1">
+      <strong>Passage A — Urban Community Garden (Paragraphs 1–3)</strong>
+      <p><strong>1.</strong> The community garden opened in the redeveloped lot last spring. Volunteers cleared debris and created twelve raised beds for vegetables and herbs. The local council provided funding for soil testing and a drip-irrigation system to conserve water.</p>
+      <p><strong>2.</strong> Many residents attend weekend workshops about composting and seasonal planting. The garden also offers free seedlings to low-income households and partners with a nearby school to run educational programmes for children.</p>
+      <p><strong>3.</strong> After the first harvest, the organizers invited volunteers to a potluck where surplus produce was shared with a food bank. The initiative reduced household food waste and strengthened neighbourhood ties.</p>
+    </div>
+
+    <!-- a1..a8 (same as before) -->
+    <div class="question"><div class="qtitle">1. (A1) According to paragraph 1, what did the council fund?</div>
+      <label><input type="radio" name="a1" value="a"> The potluck event.</label>
+      <label><input type="radio" name="a1" value="b"> Soil testing and a drip-irrigation system.</label>
+      <label><input type="radio" name="a1" value="c"> The school's educational programme.</label>
+      <label><input type="radio" name="a1" value="d"> Free seedlings.</label>
+    </div>
+
+    <div class="question"><div class="qtitle">2. (A2) Which paragraph mentions workshops?</div>
+      <label><input type="radio" name="a2" value="1"> Paragraph 1</label>
+      <label><input type="radio" name="a2" value="2"> Paragraph 2</label>
+      <label><input type="radio" name="a2" value="3"> Paragraph 3</label>
+      <label><input type="radio" name="a2" value="4"> None</label>
+    </div>
+
+    <div class="question"><div class="qtitle">3. (A3) What is a likely consequence of offering free seedlings to low-income households?</div>
+      <label><input type="radio" name="a3" value="a"> Increase in local food insecurity.</label>
+      <label><input type="radio" name="a3" value="b"> Greater community involvement in gardening.</label>
+      <label><input type="radio" name="a3" value="c"> Closure of the garden.</label>
+      <label><input type="radio" name="a3" value="d"> Less interest from schools.</label>
+    </div>
+
+    <div class="question"><div class="qtitle">4. (A4) The word "surplus" in paragraph 3 most nearly means:</div>
+      <label><input type="radio" name="a4" value="a"> Waste</label>
+      <label><input type="radio" name="a4" value="b"> Extra</label>
+      <label><input type="radio" name="a4" value="c"> Shortage</label>
+      <label><input type="radio" name="a4" value="d"> Purchase</label>
+    </div>
+
+    <div class="question"><div class="qtitle">5. (A5) The passage is mainly about:</div>
+      <label><input type="radio" name="a5" value="a"> A neighbourhood food bank's operations.</label>
+      <label><input type="radio" name="a5" value="b"> The establishment and community benefits of a garden.</label>
+      <label><input type="radio" name="a5" value="c"> City council budget cuts.</label>
+      <label><input type="radio" name="a5" value="d"> School curriculum changes.</label>
+    </div>
+
+    <div class="question"><div class="qtitle">6. (A6) Which paragraph describes sharing produce with a food bank?</div>
+      <label><input type="radio" name="a6" value="1"> Paragraph 1</label>
+      <label><input type="radio" name="a6" value="2"> Paragraph 2</label>
+      <label><input type="radio" name="a6" value="3"> Paragraph 3</label>
+      <label><input type="radio" name="a6" value="4"> None</label>
+    </div>
+
+    <div class="question"><div class="qtitle">7. (A7) How many raised beds were created?</div>
+      <label><input type="radio" name="a7" value="a"> Ten</label>
+      <label><input type="radio" name="a7" value="b"> Twelve</label>
+      <label><input type="radio" name="a7" value="c"> Fifteen</label>
+      <label><input type="radio" name="a7" value="d"> Twenty</label>
+    </div>
+
+    <div class="question"><div class="qtitle">8. (A8) What can be inferred about the potluck?</div>
+      <label><input type="radio" name="a8" value="a"> It was cancelled due to rain.</label>
+      <label><input type="radio" name="a8" value="b"> It helped build stronger neighbourhood ties.</label>
+      <label><input type="radio" name="a8" value="c"> It was only for council members.</label>
+      <label><input type="radio" name="a8" value="d"> It caused more waste.</label>
+    </div>
+
+    <!-- SECTION 2 -->
+    <div class="section-header">
+      <h2>Parte 2 — Passage B (8 preguntas)</h2>
+      <div class="timer" id="timer2">Tiempo: <span id="t2">12:00</span></div>
+      <div class="part-controls">
+        <button type="button" data-part="2" class="startPart">Iniciar</button>
+        <button type="button" data-part="2" class="pausePart">Pausar</button>
+        <button type="button" data-part="2" class="resetPart">Reset</button>
+      </div>
+    </div>
+
+    <div class="passage" id="passage2">
+      <strong>Passage B — Tech Company Memo (Paragraphs 1–3)</strong>
+      <p><strong>1.</strong> To improve employee wellbeing, HoriTech will implement a four-day workweek trial for certain project teams starting next quarter. The pilot aims to measure productivity, stress levels and employee retention.</p>
+      <p><strong>2.</strong> Managers are instructed to identify roles suitable for the trial and to ensure client service is maintained. Data collection will include weekly output reports and anonymous employee surveys.</p>
+      <p><strong>3.</strong> After six months, HR will review the results and recommend next steps. Successful teams may transition permanently to the new schedule; unsuccessful trials will return to the original work pattern.</p>
+    </div>
+
+    <div class="question"><div class="qtitle">9. (B1) What is HoriTech planning to measure during the trial?</div>
+      <label><input type="radio" name="b1" value="a"> Office rent costs.</label>
+      <label><input type="radio" name="b1" value="b"> Productivity, stress levels and employee retention.</label>
+      <label><input type="radio" name="b1" value="c"> Number of team lunches.</label>
+      <label><input type="radio" name="b1" value="d"> Desktop software versions.</label>
+    </div>
+
+    <div class="question"><div class="qtitle">10. (B2) Which paragraph mentions anonymous surveys?</div>
+      <label><input type="radio" name="b2" value="1"> Paragraph 1</label>
+      <label><input type="radio" name="b2" value="2"> Paragraph 2</label>
+      <label><input type="radio" name="b2" value="3"> Paragraph 3</label>
+      <label><input type="radio" name="b2" value="4"> None</label>
+    </div>
+
+    <div class="question"><div class="qtitle">11. (B3) If the trial is unsuccessful, what will happen?</div>
+      <label><input type="radio" name="b3" value="a"> All employees will be laid off.</label>
+      <label><input type="radio" name="b3" value="b"> Teams will remain on the four-day week permanently regardless.</label>
+      <label><input type="radio" name="b3" value="c"> Unsuccessful teams will return to the original schedule.</label>
+      <label><input type="radio" name="b3" value="d"> The company will move offices.</label>
+    </div>
+
+    <div class="question"><div class="qtitle">12. (B4) The primary purpose of this memo is to:</div>
+      <label><input type="radio" name="b4" value="a"> Announce a trial and provide instructions.</label>
+      <label><input type="radio" name="b4" value="b"> Advertise a product.</label>
+      <label><input type="radio" name="b4" value="c"> Request budget approvals.</label>
+      <label><input type="radio" name="b4" value="d"> Offer training schedules.</label>
+    </div>
+
+    <div class="question"><div class="qtitle">13. (B5) How long will HR wait before reviewing the results?</div>
+      <label><input type="radio" name="b5" value="a"> One month</label>
+      <label><input type="radio" name="b5" value="b"> Six months</label>
+      <label><input type="radio" name="b5" value="c"> One year</label>
+      <label><input type="radio" name="b5" value="d"> Three months</label>
+    </div>
+
+    <div class="question"><div class="qtitle">14. (B6) Which paragraph gives instructions to managers?</div>
+      <label><input type="radio" name="b6" value="1"> Paragraph 1</label>
+      <label><input type="radio" name="b6" value="2"> Paragraph 2</label>
+      <label><input type="radio" name="b6" value="3"> Paragraph 3</label>
+      <label><input type="radio" name="b6" value="4"> None</label>
+    </div>
+
+    <div class="question"><div class="qtitle">15. (B7) Data collection including weekly output reports suggests the company wants:</div>
+      <label><input type="radio" name="b7" value="a"> To measure performance objectively.</label>
+      <label><input type="radio" name="b7" value="b"> To replace employees with robots.</label>
+      <label><input type="radio" name="b7" value="c"> To reduce office size.</label>
+      <label><input type="radio" name="b7" value="d"> To increase product prices.</label>
+    </div>
+
+    <div class="question"><div class="qtitle">16. (B8) The word "pilot" in paragraph 1 most nearly means:</div>
+      <label><input type="radio" name="b8" value="a"> Aircraft</label>
+      <label><input type="radio" name="b8" value="b"> Trial or test</label>
+      <label><input type="radio" name="b8" value="c"> Manager</label>
+      <label><input type="radio" name="b8" value="d"> Employee</label>
+    </div>
+
+    <!-- SECTION 3 -->
+    <div class="section-header">
+      <h2>Parte 3 — Passage C (7 preguntas)</h2>
+      <div class="timer" id="timer3">Tiempo: <span id="t3">12:00</span></div>
+      <div class="part-controls">
+        <button type="button" data-part="3" class="startPart">Iniciar</button>
+        <button type="button" data-part="3" class="pausePart">Pausar</button>
+        <button type="button" data-part="3" class="resetPart">Reset</button>
+      </div>
+    </div>
+
+    <div class="passage" id="passage3">
+      <strong>Passage C — Health Article (Paragraphs 1–3)</strong>
+      <p><strong>1.</strong> Drinking water is essential to maintain cognitive function during long workdays. Studies suggest mild dehydration can impair concentration and decision-making.</p>
+      <p><strong>2.</strong> Experts recommend adults aim for about 2 to 3 litres daily, adjusting for climate and activity. Consistent sips throughout the day are more effective than large amounts at once.</p>
+      <p><strong>3.</strong> Employers can promote hydration by providing filtered water stations and reminding teams to take short breaks. Such policies may improve productivity and reduce sick days.</p>
+    </div>
+
+    <div class="question"><div class="qtitle">17. (C1) What does mild dehydration affect?</div>
+      <label><input type="radio" name="c1" value="a"> Cognitive function</label>
+      <label><input type="radio" name="c1" value="b"> Hair colour</label>
+      <label><input type="radio" name="c1" value="c"> Gardening habits</label>
+      <label><input type="radio" name="c1" value="d"> None of the above</label>
+    </div>
+
+    <div class="question"><div class="qtitle">18. (C2) Which paragraph gives a numeric recommendation for daily water?</div>
+      <label><input type="radio" name="c2" value="1"> Paragraph 1</label>
+      <label><input type="radio" name="c2" value="2"> Paragraph 2</label>
+      <label><input type="radio" name="c2" value="3"> Paragraph 3</label>
+      <label><input type="radio" name="c2" value="4"> None</label>
+    </div>
+
+    <div class="question"><div class="qtitle">19. (C3) Why might filtered water stations help productivity?</div>
+      <label><input type="radio" name="c3" value="a"> They encourage regular hydration which supports cognitive function.</label>
+      <label><input type="radio" name="c3" value="b"> They reduce coffee consumption only.</label>
+      <label><input type="radio" name="c3" value="c"> They act as entertainment centres.</label>
+      <label><input type="radio" name="c3" value="d"> They increase sick days.</label>
+    </div>
+
+    <div class="question"><div class="qtitle">20. (C4) "Consistent" in paragraph 2 most nearly means:</div>
+      <label><input type="radio" name="c4" value="a"> Irregular</label>
+      <label><input type="radio" name="c4" value="b"> Steady or regular</label>
+      <label><input type="radio" name="c4" value="c"> Occasional</label>
+      <label><input type="radio" name="c4" value="d"> Excessive</label>
+    </div>
+
+    <div class="question"><div class="qtitle">21. (C5) The article mainly stresses:</div>
+      <label><input type="radio" name="c5" value="a"> The importance of hydration for work performance.</label>
+      <label><input type="radio" name="c5" value="b"> The best brands of water filters.</label>
+      <label><input type="radio" name="c5" value="c"> How to grow plants indoors.</label>
+      <label><input type="radio" name="c5" value="d"> Office interior design tips.</label>
+    </div>
+
+    <div class="question"><div class="qtitle">22. (C6) Which paragraph suggests employers can help with hydration?</div>
+      <label><input type="radio" name="c6" value="1"> Paragraph 1</label>
+      <label><input type="radio" name="c6" value="2"> Paragraph 2</label>
+      <label><input type="radio" name="c6" value="3"> Paragraph 3</label>
+      <label><input type="radio" name="c6" value="4"> None</label>
+    </div>
+
+    <div class="question"><div class="qtitle">23. (C7) What is one measurable benefit mentioned for hydration policies?</div>
+      <label><input type="radio" name="c7" value="a"> Improved productivity</label>
+      <label><input type="radio" name="c7" value="b"> Taller employees</label>
+      <label><input type="radio" name="c7" value="c"> More vacations</label>
+      <label><input type="radio" name="c7" value="d"> Lower lighting costs</label>
+    </div>
+
+    <!-- SECTION 4: NEW LONG PASSAGE (Passage D) -->
+    <div class="section-header">
+      <h2>Parte 4 — Passage D (Texto largo, 3 párrafos) — 6 preguntas</h2>
+      <div class="timer" id="timer4">Tiempo: <span id="t4">18:00</span></div>
+      <div class="part-controls">
+        <button type="button" data-part="4" class="startPart">Iniciar</button>
+        <button type="button" data-part="4" class="pausePart">Pausar</button>
+        <button type="button" data-part="4" class="resetPart">Reset</button>
+      </div>
+    </div>
+
+    <div class="passage" id="passageD">
+      <strong>Passage D — Opinion Column: The Future of Local Libraries</strong>
+      <p><strong>1.</strong> Libraries have evolved beyond quiet book repositories; they now act as community hubs offering digital resources, workshops and coworking spaces. In many towns, the library is the only free place where residents can access computers and high-speed internet.</p>
+      <p><strong>2.</strong> Funding constraints challenge library services, but partnerships with local businesses and volunteers have allowed innovative programming to continue. Mobile lending units and pop-up reading events have extended access to neighbourhoods without facilities.</p>
+      <p><strong>3.</strong> Critics worry about the sustainability of these initiatives, but proponents argue that investing in libraries yields educational and social returns that outweigh initial costs. Long-term planning and community involvement are key to success.</p>
+    </div>
+
+    <div class="question"><div class="qtitle">24. (D1) Which paragraph states that libraries provide internet access?</div>
+      <label><input type="radio" name="p1" value="1"> Paragraph 1</label>
+      <label><input type="radio" name="p1" value="2"> Paragraph 2</label>
+      <label><input type="radio" name="p1" value="3"> Paragraph 3</label>
+      <label><input type="radio" name="p1" value="4"> None</label>
+    </div>
+
+    <div class="question"><div class="qtitle">25. (D2) What solution helped extend services to neighbourhoods without facilities?</div>
+      <label><input type="radio" name="p2" value="a"> Mobile lending units and pop-up reading events.</label>
+      <label><input type="radio" name="p2" value="b"> Raising late fees.</label>
+      <label><input type="radio" name="p2" value="c"> Closing libraries.</label>
+      <label><input type="radio" name="p2" value="d"> Increasing book prices.</label>
+    </div>
+
+    <div class="question"><div class="qtitle">26. (D3) Which paragraph mentions funding constraints?</div>
+      <label><input type="radio" name="p3" value="1"> Paragraph 1</label>
+      <label><input type="radio" name="p3" value="2"> Paragraph 2</label>
+      <label><input type="radio" name="p3" value="3"> Paragraph 3</label>
+      <label><input type="radio" name="p3" value="4"> None</label>
+    </div>
+
+    <div class="question"><div class="qtitle">27. (D4) What do proponents claim about investing in libraries?</div>
+      <label><input type="radio" name="p4" value="a"> It has no measurable benefits.</label>
+      <label><input type="radio" name="p4" value="b"> It yields educational and social returns that outweigh costs.</label>
+      <label><input type="radio" name="p4" value="c"> It only benefits the wealthy.</label>
+      <label><input type="radio" name="p4" value="d"> It should be avoided.</label>
+    </div>
+
+    <div class="question"><div class="qtitle">28. (D5) Which paragraph refers to community hubs?</div>
+      <label><input type="radio" name="p5" value="1"> Paragraph 1</label>
+      <label><input type="radio" name="p5" value="2"> Paragraph 2</label>
+      <label><input type="radio" name="p5" value="3"> Paragraph 3</label>
+      <label><input type="radio" name="p5" value="4"> None</label>
+    </div>
+
+    <div class="question"><div class="qtitle">29. (D6) What is emphasized as key to success?</div>
+      <label><input type="radio" name="p6" value="a"> Long-term planning and community involvement.</label>
+      <label><input type="radio" name="p6" value="b"> Cutting services immediately.</label>
+      <label><input type="radio" name="p6" value="c"> Increasing book prices only.</label>
+      <label><input type="radio" name="p6" value="d"> None of the above.</label>
+    </div>
+
+    <!-- SECTION 5: Standalone (27 preguntas) -->
+    <div class="section-header">
+      <h2>Parte 5 — Preguntas sueltas (27 preguntas)</h2>
+      <div class="timer" id="timer5">Tiempo: <span id="t5">24:00</span></div>
+      <div class="part-controls">
+        <button type="button" data-part="5" class="startPart">Iniciar</button>
+        <button type="button" data-part="5" class="pausePart">Pausar</button>
+        <button type="button" data-part="5" class="resetPart">Reset</button>
+      </div>
+    </div>
+
+    <!-- We'll reuse the previous standalone questions and keys (d1..d27) -->
+    <!-- 30..56 correspond to original 24..50 mapping; keep names d1..d27 -->
+    <div class="question"><div class="qtitle">30. (E1) Read: "Dear tenant: Please note that the main entrance will be replaced next Monday. Please use the side entrance." What is the writer's main purpose?</div>
+      <label><input type="radio" name="d1" value="a"> To apologize for noise.</label>
+      <label><input type="radio" name="d1" value="b"> To inform tenants about building access changes.</label>
+      <label><input type="radio" name="d1" value="c"> To advertise cleaning services.</label>
+      <label><input type="radio" name="d1" value="d"> To schedule a party.</label>
+    </div>
+
+    <div class="question"><div class="qtitle">31. (E2) "Tickets are refundable up to 48 hours before the event." If today is Friday and the event is Sunday at 6pm, what's the last time to request a refund?</div>
+      <label><input type="radio" name="d2" value="a"> Friday 6pm</label>
+      <label><input type="radio" name="d2" value="b"> Saturday 6pm</label>
+      <label><input type="radio" name="d2" value="c"> Thursday 6pm</label>
+      <label><input type="radio" name="d2" value="d"> Sunday 6pm</label>
+    </div>
+
+    <div class="question"><div class="qtitle">32. (E3) "Sales for the product doubled after the new advertisement." What can you infer?</div>
+      <label><input type="radio" name="d3" value="a"> The advertisement was probably effective.</label>
+      <label><input type="radio" name="d3" value="b"> Sales decreased.</label>
+      <label><input type="radio" name="d3" value="c"> The product was discontinued.</label>
+      <label><input type="radio" name="d3" value="d"> The company moved offices.</label>
+    </div>
+
+    <div class="question"><div class="qtitle">33. (E4) Choose the word closest in meaning to "mandatory":</div>
+      <label><input type="radio" name="d4" value="a"> Optional</label>
+      <label><input type="radio" name="d4" value="b"> Required</label>
+      <label><input type="radio" name="d4" value="c"> Rare</label>
+      <label><input type="radio" name="d4" value="d"> Expensive</label>
+    </div>
+
+    <div class="question"><div class="qtitle">34. (E5) Text: "A. The café opens at 8. B. It serves breakfast. C. It closes at 6." Which sentence mentions closing time?</div>
+      <label><input type="radio" name="d5" value="a"> A</label>
+      <label><input type="radio" name="d5" value="b"> B</label>
+      <label><input type="radio" name="d5" value="c"> C</label>
+      <label><input type="radio" name="d5" value="d"> None</label>
+    </div>
+
+    <div class="question"><div class="qtitle">35. (E6) "Our return policy allows exchanges within 14 days with receipt." A customer without a receipt can:</div>
+      <label><input type="radio" name="d6" value="a"> Exchange the item the same as with receipt.</label>
+      <label><input type="radio" name="d6" value="b"> Likely not be eligible under this policy.</label>
+      <label><input type="radio" name="d6" value="c"> Receive free merchandise.</label>
+      <label><input type="radio" name="d6" value="d"> Get a full store credit without conditions.</label>
+    </div>
+
+    <div class="question"><div class="qtitle">36. (E7) "They postponed the festival due to forecasted storms." The reason was:</div>
+      <label><input type="radio" name="d7" value="a"> Expected bad weather.</label>
+      <label><input type="radio" name="d7" value="b"> Lack of performers.</label>
+      <label><input type="radio" name="d7" value="c"> Budget surplus.</label>
+      <label><input type="radio" name="d7" value="d"> Too many attendees.</label>
+    </div>
+
+    <div class="question"><div class="qtitle">37. (E8) "This brochure explains how to recycle batteries safely." The brochure is intended to:</div>
+      <label><input type="radio" name="d8" value="a"> Inform about safe recycling.</label>
+      <label><input type="radio" name="d8" value="b"> Sell batteries.</label>
+      <label><input type="radio" name="d8" value="c"> Use batteries faster.</label>
+      <label><input type="radio" name="d8" value="d"> None of the above.</label>
+    </div>
+
+    <div class="question"><div class="qtitle">38. (E9) "Text: 1. Many commute by bicycle. 2. The city built new lanes. 3. Accidents decreased." Which paragraph mentions accidents?</div>
+      <label><input type="radio" name="d9" value="1"> 1</label>
+      <label><input type="radio" name="d9" value="2"> 2</label>
+      <label><input type="radio" name="d9" value="3"> 3</label>
+      <label><input type="radio" name="d9" value="4"> None</label>
+    </div>
+
+    <div class="question"><div class="qtitle">39. (E10) A sign: "No parking between 2am-5am." If you park at 3am, you:</div>
+      <label><input type="radio" name="d10" value="a"> Are violating the sign.</label>
+      <label><input type="radio" name="d10" value="b"> Are fine.</label>
+      <label><input type="radio" name="d10" value="c"> Will get a discount.</label>
+      <label><input type="radio" name="d10" value="d"> Will be given a prize.</label>
+    </div>
+
+    <div class="question"><div class="qtitle">40. (E11) "He arrived early and prepared the room." We can infer he:</div>
+      <label><input type="radio" name="d11" value="a"> Was late.</label>
+      <label><input type="radio" name="d11" value="b"> Was proactive and ready.</label>
+      <label><input type="radio" name="d11" value="c"> Forgot everything.</label>
+      <label><input type="radio" name="d11" value="d"> Cancelled the meeting.</label>
+    </div>
+
+    <div class="question"><div class="qtitle">41. (E12) "Allocate" most nearly means:</div>
+      <label><input type="radio" name="d12" value="a"> Distribute for a purpose</label>
+      <label><input type="radio" name="d12" value="b"> Destroy</label>
+      <label><input type="radio" name="d12" value="c"> Hide</label>
+      <label><input type="radio" name="d12" value="d"> Ignore</label>
+    </div>
+
+    <div class="question"><div class="qtitle">42. (E13) "Office closes at lunchtime on Fridays." Which answer is true?</div>
+      <label><input type="radio" name="d13" value="a"> The office is open all Friday afternoon.</label>
+      <label><input type="radio" name="d13" value="b"> The office does not open in the morning.</label>
+      <label><input type="radio" name="d13" value="c"> The office closes at lunch on Fridays.</label>
+      <label><input type="radio" name="d13" value="d"> The office is closed every day.</label>
+    </div>
+
+    <div class="question"><div class="qtitle">43. (E14) "A. The library opens at 9. B. Free wifi is available. C. No food allowed." Which sentence mentions wifi?</div>
+      <label><input type="radio" name="d14" value="a"> A</label>
+      <label><input type="radio" name="d14" value="b"> B</label>
+      <label><input type="radio" name="d14" value="c"> C</label>
+      <label><input type="radio" name="d14" value="d"> None</label>
+    </div>
+
+    <div class="question"><div class="qtitle">44. (E15) "The bus arrives every 20 minutes from 6am." If you miss a bus at 7:00am, next one is at:</div>
+      <label><input type="radio" name="d15" value="a"> 7:05am</label>
+      <label><input type="radio" name="d15" value="b"> 7:20am</label>
+      <label><input type="radio" name="d15" value="c"> 6:40am</label>
+      <label><input type="radio" name="d15" value="d"> 8:00am</label>
+    </div>
+
+    <div class="question"><div class="qtitle">45. (E16) Match: 1=Refunds, 2=Opening hours, 3=Contact email. Which item best fits "support@example.com"?</div>
+      <label><input type="radio" name="d16" value="1"> 1</label>
+      <label><input type="radio" name="d16" value="2"> 2</label>
+      <label><input type="radio" name="d16" value="3"> 3</label>
+      <label><input type="radio" name="d16" value="4"> None</label>
+    </div>
+
+    <div class="question"><div class="qtitle">46. (E17) "This coupon is valid for one use only." Which statement is correct?</div>
+      <label><input type="radio" name="d17" value="a"> You can use it multiple times.</label>
+      <label><input type="radio" name="d17" value="b"> It can be used once.</label>
+      <label><input type="radio" name="d17" value="c"> It is always valid.</label>
+      <label><input type="radio" name="d17" value="d"> It gives free shipping forever.</label>
+    </div>
+
+    <div class="question"><div class="qtitle">47. (E18) "Affordable" means:</div>
+      <label><input type="radio" name="d18" value="a"> Cheap and unusable</label>
+      <label><input type="radio" name="d18" value="b"> Priced reasonably</label>
+      <label><input type="radio" name="d18" value="c"> Impossible to buy</label>
+      <label><input type="radio" name="d18" value="d"> Expensive</label>
+    </div>
+
+    <div class="question"><div class="qtitle">48. (E19) "1. The tour starts at 10. 2. Wear comfortable shoes. 3. Bring water." Which paragraph tells you to bring water?</div>
+      <label><input type="radio" name="d19" value="1"> 1</label>
+      <label><input type="radio" name="d19" value="2"> 2</label>
+      <label><input type="radio" name="d19" value="3"> 3</label>
+      <label><input type="radio" name="d19" value="4"> None</label>
+    </div>
+
+    <div class="question"><div class="qtitle">49. (E20) "The new café offers vegan options and a quiet corner for reading." What audience might the café attract?</div>
+      <label><input type="radio" name="d20" value="a"> People who prefer loud music.</label>
+      <label><input type="radio" name="d20" value="b"> Readers and those seeking plant-based food.</label>
+      <label><input type="radio" name="d20" value="c"> Car mechanics.</label>
+      <label><input type="radio" name="d20" value="d"> None of the above.</label>
+    </div>
+
+    <div class="question"><div class="qtitle">50. (E21) "Employees may reserve the conference room up to two weeks in advance." If today is May 1, what's the earliest date you can reserve for?</div>
+      <label><input type="radio" name="d21" value="a"> May 15</label>
+      <label><input type="radio" name="d21" value="b"> May 8</label>
+      <label><input type="radio" name="d21" value="c"> May 1</label>
+      <label><input type="radio" name="d21" value="d"> April 15</label>
+    </div>
+
+    <div class="question"><div class="qtitle">51. (E22) "This flyer asks for volunteers to help at the charity run." The flyer aims to:</div>
+      <label><input type="radio" name="d22" value="a"> Recruit volunteers.</label>
+      <label><input type="radio" name="d22" value="b"> Sell tickets.</label>
+      <label><input type="radio" name="d22" value="c"> Cancel the event.</label>
+      <label><input type="radio" name="d22" value="d"> None of the above.</label>
+    </div>
+
+    <div class="question"><div class="qtitle">52. (E23) "1. The exhibition opens Monday. 2. Entry is free on the first day. 3. Tickets sold afterwards." Which paragraph mentions free entry?</div>
+      <label><input type="radio" name="d23" value="1"> 1</label>
+      <label><input type="radio" name="d23" value="2"> 2</label>
+      <label><input type="radio" name="d23" value="3"> 3</label>
+      <label><input type="radio" name="d23" value="4"> None</label>
+    </div>
+
+    <div class="question"><div class="qtitle">53. (E24) "He checked the schedule twice to avoid mistakes." What trait does this suggest?</div>
+      <label><input type="radio" name="d24" value="a"> Carelessness</label>
+      <label><input type="radio" name="d24" value="b"> Attention to detail</label>
+      <label><input type="radio" name="d24" value="c"> Laziness</label>
+      <label><input type="radio" name="d24" value="d"> Rudeness</label>
+    </div>
+
+    <div class="question"><div class="qtitle">54. (E25) "Phone support is available 9am–5pm weekdays." When is support not available?</div>
+      <label><input type="radio" name="d25" value="a"> 10am Tuesday</label>
+      <label><input type="radio" name="d25" value="b"> 6pm Monday</label>
+      <label><input type="radio" name="d25" value="c"> 11am Thursday</label>
+      <label><input type="radio" name="d25" value="d"> 2pm Wednesday</label>
+    </div>
+
+    <div class="question"><div class="qtitle">55. (E26) "Temporary" most nearly means:</div>
+      <label><input type="radio" name="d26" value="a"> Permanent</label>
+      <label><input type="radio" name="d26" value="b"> Short-term</label>
+      <label><input type="radio" name="d26" value="c"> Expensive</label>
+      <label><input type="radio" name="d26" value="d"> Unknown</label>
+    </div>
+
+    <div class="question"><div class="qtitle">56. (E27) Short notice: "The museum seeks donations to restore a painting damaged last year." What is the main idea?</div>
+      <label><input type="radio" name="d27" value="a"> The museum is closing permanently.</label>
+      <label><input type="radio" name="d27" value="b"> The museum requests donations for restoration.</label>
+      <label><input type="radio" name="d27" value="c"> The museum will sell paintings.</label>
+      <label><input type="radio" name="d27" value="d"> The museum plans a new exhibition only for children.</label>
+    </div>
+
+    <!-- bottom controls -->
+    <div class="controls">
+      <button type="button" id="submitBtn">Enviar y Calcular Score</button>
+      <button type="button" id="resetBtn" class="secondary">Resetear formulario</button>
+      <label style="margin-left:6px;"><input type="checkbox" id="reveal"> Mostrar respuestas correctas</label>
+    </div>
+
+    <div id="result" class="result"></div>
+    <div id="answers" class="answers"></div>
+
+  </form>
+
+  <script>
+    /*****************************
+     * Config y llaves de respuestas
+     *****************************/
+    // Key: coincide con los "name" usados en inputs
+    const key = {
+      // Passage A (a1..a8)
+      a1:'b', a2:'2', a3:'b', a4:'b', a5:'b', a6:'3', a7:'b', a8:'b',
+      // Passage B (b1..b8)
+      b1:'b', b2:'2', b3:'c', b4:'a', b5:'b', b6:'2', b7:'a', b8:'b',
+      // Passage C (c1..c7)
+      c1:'a', c2:'2', c3:'a', c4:'b', c5:'a', c6:'3', c7:'a',
+      // Passage D (p1..p6) -> usamos p1..p6 (p = passage D)
+      p1:'1', p2:'a', p3:'2', p4:'b', p5:'1', p6:'a',
+      // Standalone (d1..d27)
+      d1:'b', d2:'a', d3:'a', d4:'b', d5:'c', d6:'b', d7:'a', d8:'a', d9:'3', d10:'a',
+      d11:'b', d12:'a', d13:'c', d14:'b', d15:'b', d16:'3', d17:'b', d18:'b', d19:'3',
+      d20:'b', d21:'b', d22:'a', d23:'2', d24:'b', d25:'b', d26:'b', d27:'b'
+    };
+
+    // Part definitions -> arrays de nombres de preguntas por parte (para timers / bloqueo)
+    const parts = {
+      1: ['a1','a2','a3','a4','a5','a6','a7','a8'],
+      2: ['b1','b2','b3','b4','b5','b6','b7','b8'],
+      3: ['c1','c2','c3','c4','c5','c6','c7'],
+      4: ['p1','p2','p3','p4','p5','p6'],
+      5: ['d1','d2','d3','d4','d5','d6','d7','d8','d9','d10','d11','d12','d13','d14','d15','d16','d17','d18','d19','d20','d21','d22','d23','d24','d25','d26','d27']
+    };
+
+    // Default timers por parte (en segundos) — ajustables
+    const defaultTimes = {1:12*60, 2:12*60, 3:12*60, 4:18*60, 5:24*60};
+
+    /*****************************
+     * Estado runtime
+     *****************************/
+    let timers = {}; // interval IDs
+    let timesLeft = {}; // segundos restantes
+    for (const p in defaultTimes) timesLeft[p] = defaultTimes[p];
+
+    // Estado de guardado (localStorage key)
+    const STORAGE_KEY = 'celpip_reading_sim_v2_answers';
+
+    /*****************************
+     * Utilidades DOM y guardado
+     *****************************/
+    const saveStatusEl = document.getElementById('saveStatus');
+
+    function setSaveStatus(msg) {
+      saveStatusEl.textContent = msg;
+    }
+
+    // Lee todos los inputs del form y guarda en localStorage
+    function saveAnswersToStorage() {
+      const data = {};
+      for (const name in key) {
+        const val = getValue(name);
+        if (val !== '') data[name] = val;
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      setSaveStatus('Guardado automáticamente ('+new Date().toLocaleString()+')');
+    }
+
+    // Carga guardado e inserta respuestas en el formulario
+    function loadAnswersFromStorage() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) { setSaveStatus('No hay guardado'); return; }
+      try {
+        const obj = JSON.parse(raw);
+        for (const name in obj) {
+          const val = obj[name];
+          // Try radios
+          const radios = document.getElementsByName(name);
+          if (radios && radios.length>0) {
+            for (let r of radios) { r.checked = (r.value === val); }
+          } else {
+            const el = document.querySelector('[name="'+name+'"]');
+            if (el) el.value = val;
+          }
+        }
+        setSaveStatus('Respuestas cargadas desde guardado ('+new Date().toLocaleString()+')');
+      } catch (e) {
+        console.error(e);
+        setSaveStatus('Error al cargar guardado');
+      }
+    }
+
+    // Clear saved data
+    document.getElementById('clearStorage').addEventListener('click', function(){
+      if (confirm('¿Borrar los datos guardados localmente?')) {
+        localStorage.removeItem(STORAGE_KEY);
+        setSaveStatus('Guardado borrado');
+      }
+    });
+
+    // Hook: on any change in the form, save (debounced)
+    let saveTimer = null;
+    document.getElementById('testForm').addEventListener('change', function(e){
+      if (saveTimer) clearTimeout(saveTimer);
+      saveTimer = setTimeout(saveAnswersToStorage, 700);
+    });
+
+    // getValue helper
+    function getValue(name) {
+      const els = document.getElementsByName(name);
+      if (!els || els.length===0) {
+        const el = document.querySelector('[name="'+name+'"]');
+        return el ? el.value : '';
+      }
+      for (let i=0;i<els.length;i++){
+        if (els[i].checked) return els[i].value;
+      }
+      return '';
+    }
+
+    // Set disabled for a list of question names
+    function setDisabledForQuestions(names, disable=true) {
+      names.forEach(name=>{
+        const els = document.getElementsByName(name);
+        if (!els || els.length===0) return;
+        for (let i=0;i<els.length;i++){
+          els[i].disabled = disable;
+        }
+        // Add visual indicator on containing .question if any
+        const any = document.querySelector('[name="'+name+'"]');
+        if (any) {
+          const qDiv = any.closest('.question');
+          if (qDiv) {
+            if (disable) qDiv.classList.add('disabled'); else qDiv.classList.remove('disabled');
+          }
+        }
+      });
+    }
+
+    /*****************************
+     * Timers por parte
+     *****************************/
+    function formatTime(sec) {
+      const m = Math.floor(sec/60).toString().padStart(2,'0');
+      const s = (sec%60).toString().padStart(2,'0');
+      return m+':'+s;
+    }
+
+    function updateTimerDisplay(part) {
+      const el = document.getElementById('t'+part);
+      if (el) el.textContent = formatTime(timesLeft[part]);
+    }
+
+    function startTimer(part) {
+      if (timers[part]) return; // already running
+      timers[part] = setInterval(()=>{
+        timesLeft[part]--;
+        updateTimerDisplay(part);
+        if (timesLeft[part] <= 0) {
+          clearInterval(timers[part]);
+          timers[part] = null;
+          timesLeft[part] = 0;
+          updateTimerDisplay(part);
+          // lock part questions
+          setDisabledForQuestions(parts[part], true);
+          alert('Se acabó el tiempo de la Parte ' + part + '. Las preguntas de esta sección se han bloqueado.');
+          // if last part, auto-submit
+          if (parseInt(part) === Math.max(...Object.keys(parts).map(x=>parseInt(x)))) {
+            document.getElementById('submitBtn').click();
+          }
+        }
+      }, 1000);
+    }
+
+    function pauseTimer(part) {
+      if (timers[part]) {
+        clearInterval(timers[part]);
+        timers[part] = null;
+      }
+    }
+
+    function resetTimer(part) {
+      pauseTimer(part);
+      timesLeft[part] = defaultTimes[part];
+      updateTimerDisplay(part);
+      // unlock questions for that part
+      setDisabledForQuestions(parts[part], false);
+    }
+
+    // Bind buttons start/pause/reset
+    document.querySelectorAll('.startPart').forEach(btn=>{
+      btn.addEventListener('click', function(){
+        const p = this.dataset.part;
+        startTimer(p);
+      });
+    });
+    document.querySelectorAll('.pausePart').forEach(btn=>{
+      btn.addEventListener('click', function(){
+        const p = this.dataset.part;
+        pauseTimer(p);
+      });
+    });
+    document.querySelectorAll('.resetPart').forEach(btn=>{
+      btn.addEventListener('click', function(){
+        const p = this.dataset.part;
+        if (confirm('Resetear tiempo y desbloquear la parte '+p+'?')) resetTimer(p);
+      });
+    });
+
+    // Display initial times
+    for (const p in parts) updateTimerDisplay(p);
+
+    /*****************************
+     * Grading, reveal answers & UI
+     *****************************/
+    function gradeAll() {
+      const user = {};
+      let score = 0;
+      const total = Object.keys(key).length;
+      for (const q in key) {
+        user[q] = getValue(q) || '';
+        if (String(user[q]).trim().toLowerCase() === String(key[q]).toLowerCase()) score++;
+      }
+      return {score, total, user};
+    }
+
+    function escapeHTML(s) {
+      if (!s && s !== '') return '';
+      return String(s).replace(/[&<>"']/g, function(m){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m]; });
+    }
+
+    function generateAnswersHTML(user) {
+      const lines = [];
+      for (const q in key) {
+        const correct = key[q];
+        const u = user[q] || '—';
+        const ok = String(u).toLowerCase() === String(correct).toLowerCase();
+        // humanize some keys (p1->Passage D Q1 etc). But keep simple.
+        lines.push(`<div style="margin-bottom:6px;"><strong>${q.toUpperCase()}.</strong> Tu: ${escapeHTML(u)} — ${ok ? '<span class="correct">Correcto</span>' : '<span class="wrong">Incorrecto</span>'} ${ok ? '' : ' — Respuesta: '+escapeHTML(correct)}</div>`);
+      }
+      return lines.join('');
+    }
+
+    document.getElementById('submitBtn').addEventListener('click', function(){
+      // before grading, save answers
+      saveAnswersToStorage();
+      const res = gradeAll();
+      const percent = Math.round((res.score / res.total) * 100);
+      const div = document.getElementById('result');
+      div.style.display = 'block';
+      div.innerHTML = `<strong>Resultado:</strong> ${res.score} / ${res.total} — <strong>${percent}%</strong>
+        <div class="small" style="margin-top:8px">Interpretación: esta es una simulación. Practica tiempo y comprensión.</div>`;
+      const reveal = document.getElementById('reveal').checked;
+      const ansDiv = document.getElementById('answers');
+      if (reveal) {
+        ansDiv.style.display = 'block';
+        ansDiv.innerHTML = generateAnswersHTML(res.user);
+        ansDiv.scrollIntoView({behavior:'smooth', block:'start'});
+      } else {
+        ansDiv.style.display = 'none';
+        ansDiv.innerHTML = '';
+      }
+    });
+
+    // Reset form (not storage)
+    document.getElementById('resetBtn').addEventListener('click', function(){
+      if (!confirm('Resetear formulario (no borrará el guardado local a menos que pulses "Borrar guardado")?')) return;
+      document.getElementById('testForm').reset();
+      // unlock all parts
+      for (const p in parts) setDisabledForQuestions(parts[p], false);
+      // reset timers
+      for (const p in parts) resetTimer(p);
+      document.getElementById('result').style.display='none';
+      document.getElementById('answers').style.display='none';
+    });
+
+    /*****************************
+     * Descarga del HTML actual
+     *****************************/
+    document.getElementById('downloadBtn').addEventListener('click', function(){
+      // Generate current HTML (serialize document). We'll create a minimal wrapper containing current HTML of <body>.
+      // For simplicity, we'll download the current full page's HTML (outerHTML).
+      const doctype = '<!doctype html>\n';
+      const html = document.documentElement.outerHTML;
+      const blob = new Blob([doctype + html], {type:'text/html;charset=utf-8'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'celpip_reading_simulador_avanzado.html';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    /*****************************
+     * Inicialización: cargar guardado si existe
+     *****************************/
+    window.addEventListener('load', function(){
+      loadAnswersFromStorage();
+      // show initial save state
+      const raw = localStorage.getItem(STORAGE_KEY);
+      setSaveStatus(raw ? 'Guardado disponible' : 'No hay guardado');
+    });
+
+    /*****************************
+     * Auto save on unload (just in case)
+     *****************************/
+    window.addEventListener('beforeunload', function(){
+      saveAnswersToStorage();
+    });
+
+    /*****************************
+     * Al cargar, desbloquear todo (por seguridad)
+     *****************************/
+    for (const p in parts) setDisabledForQuestions(parts[p], false);
+
+  </script>
+</body>
+</html>
