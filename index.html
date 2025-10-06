@@ -1,861 +1,955 @@
-<!doctype html>
-<html lang="es">
+<!DOCTYPE html>
+<html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Mock Test CELPIP — Reading Avanzado (Temporizadores, Guardado, Descarga)</title>
-  <style>
-    body{font-family:Arial,Helvetica,sans-serif;max-width:1100px;margin:18px auto;padding:0 14px;color:#111;line-height:1.5}
-    h1{font-size:1.6rem;margin-bottom:6px}
-    .note{background:#f0f7ff;border-left:5px solid #2b7be9;padding:10px 12px;margin-bottom:14px}
-    .section-header{display:flex;align-items:center;gap:12px;margin-top:18px;margin-bottom:6px}
-    .section-header h2{font-size:1.05rem;margin:0}
-    .timer{background:#fff;border:1px solid #e2e8f0;padding:8px;border-radius:6px}
-    .passage{background:#fcfdff;border-left:4px solid #cfe3ff;padding:12px;margin-bottom:10px}
-    .passage p{margin:8px 0}
-    .question{border:1px solid #e2e8f0;padding:12px;margin-bottom:10px;border-radius:6px;background:#fff}
-    .qtitle{font-weight:600;margin-bottom:8px}
-    label{display:block;margin:6px 0;cursor:pointer}
-    input[type="text"], textarea, select{width:100%;padding:8px;box-sizing:border-box;margin-top:6px}
-    .controls{display:flex;gap:10px;align-items:center;margin:18px 0;flex-wrap:wrap}
-    button{background:#0066cc;color:white;border:none;padding:10px 14px;border-radius:6px;cursor:pointer}
-    button.secondary{background:#6b7280}
-    button.ghost{background:transparent;color:#0066cc;border:1px solid #cfe7ff}
-    .result{padding:12px;background:#eef8ff;border:1px solid #cde7ff;border-radius:6px;display:none;margin-bottom:12px}
-    .answers{display:none;background:#fbfbfb;border:1px dashed #ddd;padding:10px;border-radius:6px}
-    .small{font-size:0.92rem;color:#444}
-    .hint{font-size:0.9rem;color:#666;margin-top:6px}
-    .correct{color:green;font-weight:700}
-    .wrong{color:#c62828;font-weight:700}
-    .meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-    .part-controls{display:flex;gap:8px;align-items:center}
-    .disabled{opacity:0.6;pointer-events:none}
-    @media (max-width:720px){.controls{flex-direction:column;align-items:flex-start}}
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CELPIP Reading Mock Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .timer {
+            background: rgba(255,255,255,0.2);
+            padding: 15px;
+            border-radius: 10px;
+            display: inline-block;
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s ease;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .welcome-screen, .part-intro, .results-screen {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .welcome-screen h2 {
+            color: #1e3c72;
+            font-size: 2em;
+            margin-bottom: 20px;
+        }
+
+        .welcome-screen p {
+            font-size: 1.1em;
+            line-height: 1.8;
+            color: #555;
+            margin-bottom: 15px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            margin: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .question-container {
+            display: none;
+        }
+
+        .question-container.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .part-header {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        .part-header h3 {
+            font-size: 1.8em;
+            margin-bottom: 10px;
+        }
+
+        .reading-passage {
+            background: #f8f9fa;
+            padding: 25px;
+            border-left: 5px solid #667eea;
+            margin-bottom: 30px;
+            border-radius: 5px;
+            line-height: 1.8;
+        }
+
+        .reading-passage h4 {
+            color: #1e3c72;
+            margin-bottom: 15px;
+        }
+
+        .email-header {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            font-size: 0.95em;
+        }
+
+        .diagram-container {
+            background: white;
+            border: 2px solid #667eea;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .floor-plan {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .room {
+            background: #e8eaf6;
+            padding: 20px;
+            text-align: center;
+            border: 2px solid #5c6bc0;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .question-text {
+            font-size: 1.2em;
+            color: #333;
+            margin-bottom: 25px;
+            font-weight: 500;
+        }
+
+        .options {
+            list-style: none;
+        }
+
+        .option {
+            background: #f8f9fa;
+            padding: 18px 25px;
+            margin: 12px 0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+            display: flex;
+            align-items: center;
+        }
+
+        .option:hover {
+            background: #e3f2fd;
+            border-color: #667eea;
+            transform: translateX(5px);
+        }
+
+        .option input[type="radio"] {
+            margin-right: 15px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .option.selected {
+            background: #e8eaf6;
+            border-color: #667eea;
+            font-weight: 500;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .question-info {
+            background: #fff3e0;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #ff9800;
+        }
+
+        .results-screen {
+            padding: 50px;
+        }
+
+        .score-circle {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 30px auto;
+            font-size: 3em;
+            font-weight: bold;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .score-circle small {
+            font-size: 0.3em;
+            margin-top: 10px;
+        }
+
+        .results-details {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        .results-details h3 {
+            color: #1e3c72;
+            margin-bottom: 20px;
+        }
+
+        .result-item {
+            padding: 15px;
+            margin: 10px 0;
+            border-left: 4px solid #667eea;
+            background: white;
+            border-radius: 5px;
+        }
+
+        .correct {
+            border-left-color: #4caf50;
+        }
+
+        .incorrect {
+            border-left-color: #f44336;
+        }
+
+        .part-intro {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 60px 40px;
+            border-radius: 15px;
+            margin: 20px;
+        }
+
+        .part-intro h2 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+
+        .part-intro ul {
+            text-align: left;
+            max-width: 600px;
+            margin: 20px auto;
+            line-height: 2;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .floor-plan {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
 </head>
 <body>
-  <h1>Mock Test CELPIP — Reading (Avanzado)</h1>
-  <div class="note">
-    <div class="small">
-      Simulación avanzada: 56 preguntas organizadas en secciones (pasajes y preguntas sueltas). 
-      - Temporizadores por sección (al agotarse se bloquean las preguntas de esa sección). 
-      - Guardado automático (localStorage). 
-      - Descarga del HTML actual. 
-      - Envío con cálculo de puntaje. 
-      Practica con ritmo real y revisa tus respuestas.  
-    </div>
-  </div>
-
-  <div class="meta">
-    <div><strong>Estado guardado:</strong> <span id="saveStatus">Cargando...</span></div>
-    <div><button id="downloadBtn" class="ghost">Descargar test (.html)</button></div>
-    <div><button id="clearStorage" class="secondary">Borrar guardado</button></div>
-  </div>
-
-  <form id="testForm">
-
-    <!-- SECTION controls & timers -->
-    <div class="section-header">
-      <h2>Parte 1 — Passage A (8 preguntas)</h2>
-      <div class="timer" id="timer1">Tiempo: <span id="t1">12:00</span></div>
-      <div class="part-controls">
-        <button type="button" data-part="1" class="startPart">Iniciar</button>
-        <button type="button" data-part="1" class="pausePart">Pausar</button>
-        <button type="button" data-part="1" class="resetPart">Reset</button>
-      </div>
-    </div>
-
-    <!-- Passage A -->
-    <div class="passage" id="passage1">
-      <strong>Passage A — Urban Community Garden (Paragraphs 1–3)</strong>
-      <p><strong>1.</strong> The community garden opened in the redeveloped lot last spring. Volunteers cleared debris and created twelve raised beds for vegetables and herbs. The local council provided funding for soil testing and a drip-irrigation system to conserve water.</p>
-      <p><strong>2.</strong> Many residents attend weekend workshops about composting and seasonal planting. The garden also offers free seedlings to low-income households and partners with a nearby school to run educational programmes for children.</p>
-      <p><strong>3.</strong> After the first harvest, the organizers invited volunteers to a potluck where surplus produce was shared with a food bank. The initiative reduced household food waste and strengthened neighbourhood ties.</p>
-    </div>
-
-    <!-- a1..a8 (same as before) -->
-    <div class="question"><div class="qtitle">1. (A1) According to paragraph 1, what did the council fund?</div>
-      <label><input type="radio" name="a1" value="a"> The potluck event.</label>
-      <label><input type="radio" name="a1" value="b"> Soil testing and a drip-irrigation system.</label>
-      <label><input type="radio" name="a1" value="c"> The school's educational programme.</label>
-      <label><input type="radio" name="a1" value="d"> Free seedlings.</label>
-    </div>
-
-    <div class="question"><div class="qtitle">2. (A2) Which paragraph mentions workshops?</div>
-      <label><input type="radio" name="a2" value="1"> Paragraph 1</label>
-      <label><input type="radio" name="a2" value="2"> Paragraph 2</label>
-      <label><input type="radio" name="a2" value="3"> Paragraph 3</label>
-      <label><input type="radio" name="a2" value="4"> None</label>
-    </div>
-
-    <div class="question"><div class="qtitle">3. (A3) What is a likely consequence of offering free seedlings to low-income households?</div>
-      <label><input type="radio" name="a3" value="a"> Increase in local food insecurity.</label>
-      <label><input type="radio" name="a3" value="b"> Greater community involvement in gardening.</label>
-      <label><input type="radio" name="a3" value="c"> Closure of the garden.</label>
-      <label><input type="radio" name="a3" value="d"> Less interest from schools.</label>
-    </div>
-
-    <div class="question"><div class="qtitle">4. (A4) The word "surplus" in paragraph 3 most nearly means:</div>
-      <label><input type="radio" name="a4" value="a"> Waste</label>
-      <label><input type="radio" name="a4" value="b"> Extra</label>
-      <label><input type="radio" name="a4" value="c"> Shortage</label>
-      <label><input type="radio" name="a4" value="d"> Purchase</label>
-    </div>
-
-    <div class="question"><div class="qtitle">5. (A5) The passage is mainly about:</div>
-      <label><input type="radio" name="a5" value="a"> A neighbourhood food bank's operations.</label>
-      <label><input type="radio" name="a5" value="b"> The establishment and community benefits of a garden.</label>
-      <label><input type="radio" name="a5" value="c"> City council budget cuts.</label>
-      <label><input type="radio" name="a5" value="d"> School curriculum changes.</label>
-    </div>
-
-    <div class="question"><div class="qtitle">6. (A6) Which paragraph describes sharing produce with a food bank?</div>
-      <label><input type="radio" name="a6" value="1"> Paragraph 1</label>
-      <label><input type="radio" name="a6" value="2"> Paragraph 2</label>
-      <label><input type="radio" name="a6" value="3"> Paragraph 3</label>
-      <label><input type="radio" name="a6" value="4"> None</label>
-    </div>
-
-    <div class="question"><div class="qtitle">7. (A7) How many raised beds were created?</div>
-      <label><input type="radio" name="a7" value="a"> Ten</label>
-      <label><input type="radio" name="a7" value="b"> Twelve</label>
-      <label><input type="radio" name="a7" value="c"> Fifteen</label>
-      <label><input type="radio" name="a7" value="d"> Twenty</label>
-    </div>
-
-    <div class="question"><div class="qtitle">8. (A8) What can be inferred about the potluck?</div>
-      <label><input type="radio" name="a8" value="a"> It was cancelled due to rain.</label>
-      <label><input type="radio" name="a8" value="b"> It helped build stronger neighbourhood ties.</label>
-      <label><input type="radio" name="a8" value="c"> It was only for council members.</label>
-      <label><input type="radio" name="a8" value="d"> It caused more waste.</label>
-    </div>
-
-    <!-- SECTION 2 -->
-    <div class="section-header">
-      <h2>Parte 2 — Passage B (8 preguntas)</h2>
-      <div class="timer" id="timer2">Tiempo: <span id="t2">12:00</span></div>
-      <div class="part-controls">
-        <button type="button" data-part="2" class="startPart">Iniciar</button>
-        <button type="button" data-part="2" class="pausePart">Pausar</button>
-        <button type="button" data-part="2" class="resetPart">Reset</button>
-      </div>
-    </div>
-
-    <div class="passage" id="passage2">
-      <strong>Passage B — Tech Company Memo (Paragraphs 1–3)</strong>
-      <p><strong>1.</strong> To improve employee wellbeing, HoriTech will implement a four-day workweek trial for certain project teams starting next quarter. The pilot aims to measure productivity, stress levels and employee retention.</p>
-      <p><strong>2.</strong> Managers are instructed to identify roles suitable for the trial and to ensure client service is maintained. Data collection will include weekly output reports and anonymous employee surveys.</p>
-      <p><strong>3.</strong> After six months, HR will review the results and recommend next steps. Successful teams may transition permanently to the new schedule; unsuccessful trials will return to the original work pattern.</p>
-    </div>
-
-    <div class="question"><div class="qtitle">9. (B1) What is HoriTech planning to measure during the trial?</div>
-      <label><input type="radio" name="b1" value="a"> Office rent costs.</label>
-      <label><input type="radio" name="b1" value="b"> Productivity, stress levels and employee retention.</label>
-      <label><input type="radio" name="b1" value="c"> Number of team lunches.</label>
-      <label><input type="radio" name="b1" value="d"> Desktop software versions.</label>
-    </div>
-
-    <div class="question"><div class="qtitle">10. (B2) Which paragraph mentions anonymous surveys?</div>
-      <label><input type="radio" name="b2" value="1"> Paragraph 1</label>
-      <label><input type="radio" name="b2" value="2"> Paragraph 2</label>
-      <label><input type="radio" name="b2" value="3"> Paragraph 3</label>
-      <label><input type="radio" name="b2" value="4"> None</label>
-    </div>
-
-    <div class="question"><div class="qtitle">11. (B3) If the trial is unsuccessful, what will happen?</div>
-      <label><input type="radio" name="b3" value="a"> All employees will be laid off.</label>
-      <label><input type="radio" name="b3" value="b"> Teams will remain on the four-day week permanently regardless.</label>
-      <label><input type="radio" name="b3" value="c"> Unsuccessful teams will return to the original schedule.</label>
-      <label><input type="radio" name="b3" value="d"> The company will move offices.</label>
-    </div>
-
-    <div class="question"><div class="qtitle">12. (B4) The primary purpose of this memo is to:</div>
-      <label><input type="radio" name="b4" value="a"> Announce a trial and provide instructions.</label>
-      <label><input type="radio" name="b4" value="b"> Advertise a product.</label>
-      <label><input type="radio" name="b4" value="c"> Request budget approvals.</label>
-      <label><input type="radio" name="b4" value="d"> Offer training schedules.</label>
-    </div>
-
-    <div class="question"><div class="qtitle">13. (B5) How long will HR wait before reviewing the results?</div>
-      <label><input type="radio" name="b5" value="a"> One month</label>
-      <label><input type="radio" name="b5" value="b"> Six months</label>
-      <label><input type="radio" name="b5" value="c"> One year</label>
-      <label><input type="radio" name="b5" value="d"> Three months</label>
-    </div>
-
-    <div class="question"><div class="qtitle">14. (B6) Which paragraph gives instructions to managers?</div>
-      <label><input type="radio" name="b6" value="1"> Paragraph 1</label>
-      <label><input type="radio" name="b6" value="2"> Paragraph 2</label>
-      <label><input type="radio" name="b6" value="3"> Paragraph 3</label>
-      <label><input type="radio" name="b6" value="4"> None</label>
-    </div>
-
-    <div class="question"><div class="qtitle">15. (B7) Data collection including weekly output reports suggests the company wants:</div>
-      <label><input type="radio" name="b7" value="a"> To measure performance objectively.</label>
-      <label><input type="radio" name="b7" value="b"> To replace employees with robots.</label>
-      <label><input type="radio" name="b7" value="c"> To reduce office size.</label>
-      <label><input type="radio" name="b7" value="d"> To increase product prices.</label>
-    </div>
-
-    <div class="question"><div class="qtitle">16. (B8) The word "pilot" in paragraph 1 most nearly means:</div>
-      <label><input type="radio" name="b8" value="a"> Aircraft</label>
-      <label><input type="radio" name="b8" value="b"> Trial or test</label>
-      <label><input type="radio" name="b8" value="c"> Manager</label>
-      <label><input type="radio" name="b8" value="d"> Employee</label>
-    </div>
-
-    <!-- SECTION 3 -->
-    <div class="section-header">
-      <h2>Parte 3 — Passage C (7 preguntas)</h2>
-      <div class="timer" id="timer3">Tiempo: <span id="t3">12:00</span></div>
-      <div class="part-controls">
-        <button type="button" data-part="3" class="startPart">Iniciar</button>
-        <button type="button" data-part="3" class="pausePart">Pausar</button>
-        <button type="button" data-part="3" class="resetPart">Reset</button>
-      </div>
-    </div>
-
-    <div class="passage" id="passage3">
-      <strong>Passage C — Health Article (Paragraphs 1–3)</strong>
-      <p><strong>1.</strong> Drinking water is essential to maintain cognitive function during long workdays. Studies suggest mild dehydration can impair concentration and decision-making.</p>
-      <p><strong>2.</strong> Experts recommend adults aim for about 2 to 3 litres daily, adjusting for climate and activity. Consistent sips throughout the day are more effective than large amounts at once.</p>
-      <p><strong>3.</strong> Employers can promote hydration by providing filtered water stations and reminding teams to take short breaks. Such policies may improve productivity and reduce sick days.</p>
-    </div>
-
-    <div class="question"><div class="qtitle">17. (C1) What does mild dehydration affect?</div>
-      <label><input type="radio" name="c1" value="a"> Cognitive function</label>
-      <label><input type="radio" name="c1" value="b"> Hair colour</label>
-      <label><input type="radio" name="c1" value="c"> Gardening habits</label>
-      <label><input type="radio" name="c1" value="d"> None of the above</label>
-    </div>
-
-    <div class="question"><div class="qtitle">18. (C2) Which paragraph gives a numeric recommendation for daily water?</div>
-      <label><input type="radio" name="c2" value="1"> Paragraph 1</label>
-      <label><input type="radio" name="c2" value="2"> Paragraph 2</label>
-      <label><input type="radio" name="c2" value="3"> Paragraph 3</label>
-      <label><input type="radio" name="c2" value="4"> None</label>
-    </div>
-
-    <div class="question"><div class="qtitle">19. (C3) Why might filtered water stations help productivity?</div>
-      <label><input type="radio" name="c3" value="a"> They encourage regular hydration which supports cognitive function.</label>
-      <label><input type="radio" name="c3" value="b"> They reduce coffee consumption only.</label>
-      <label><input type="radio" name="c3" value="c"> They act as entertainment centres.</label>
-      <label><input type="radio" name="c3" value="d"> They increase sick days.</label>
-    </div>
-
-    <div class="question"><div class="qtitle">20. (C4) "Consistent" in paragraph 2 most nearly means:</div>
-      <label><input type="radio" name="c4" value="a"> Irregular</label>
-      <label><input type="radio" name="c4" value="b"> Steady or regular</label>
-      <label><input type="radio" name="c4" value="c"> Occasional</label>
-      <label><input type="radio" name="c4" value="d"> Excessive</label>
-    </div>
-
-    <div class="question"><div class="qtitle">21. (C5) The article mainly stresses:</div>
-      <label><input type="radio" name="c5" value="a"> The importance of hydration for work performance.</label>
-      <label><input type="radio" name="c5" value="b"> The best brands of water filters.</label>
-      <label><input type="radio" name="c5" value="c"> How to grow plants indoors.</label>
-      <label><input type="radio" name="c5" value="d"> Office interior design tips.</label>
-    </div>
-
-    <div class="question"><div class="qtitle">22. (C6) Which paragraph suggests employers can help with hydration?</div>
-      <label><input type="radio" name="c6" value="1"> Paragraph 1</label>
-      <label><input type="radio" name="c6" value="2"> Paragraph 2</label>
-      <label><input type="radio" name="c6" value="3"> Paragraph 3</label>
-      <label><input type="radio" name="c6" value="4"> None</label>
-    </div>
-
-    <div class="question"><div class="qtitle">23. (C7) What is one measurable benefit mentioned for hydration policies?</div>
-      <label><input type="radio" name="c7" value="a"> Improved productivity</label>
-      <label><input type="radio" name="c7" value="b"> Taller employees</label>
-      <label><input type="radio" name="c7" value="c"> More vacations</label>
-      <label><input type="radio" name="c7" value="d"> Lower lighting costs</label>
-    </div>
-
-    <!-- SECTION 4: NEW LONG PASSAGE (Passage D) -->
-    <div class="section-header">
-      <h2>Parte 4 — Passage D (Texto largo, 3 párrafos) — 6 preguntas</h2>
-      <div class="timer" id="timer4">Tiempo: <span id="t4">18:00</span></div>
-      <div class="part-controls">
-        <button type="button" data-part="4" class="startPart">Iniciar</button>
-        <button type="button" data-part="4" class="pausePart">Pausar</button>
-        <button type="button" data-part="4" class="resetPart">Reset</button>
-      </div>
-    </div>
-
-    <div class="passage" id="passageD">
-      <strong>Passage D — Opinion Column: The Future of Local Libraries</strong>
-      <p><strong>1.</strong> Libraries have evolved beyond quiet book repositories; they now act as community hubs offering digital resources, workshops and coworking spaces. In many towns, the library is the only free place where residents can access computers and high-speed internet.</p>
-      <p><strong>2.</strong> Funding constraints challenge library services, but partnerships with local businesses and volunteers have allowed innovative programming to continue. Mobile lending units and pop-up reading events have extended access to neighbourhoods without facilities.</p>
-      <p><strong>3.</strong> Critics worry about the sustainability of these initiatives, but proponents argue that investing in libraries yields educational and social returns that outweigh initial costs. Long-term planning and community involvement are key to success.</p>
-    </div>
-
-    <div class="question"><div class="qtitle">24. (D1) Which paragraph states that libraries provide internet access?</div>
-      <label><input type="radio" name="p1" value="1"> Paragraph 1</label>
-      <label><input type="radio" name="p1" value="2"> Paragraph 2</label>
-      <label><input type="radio" name="p1" value="3"> Paragraph 3</label>
-      <label><input type="radio" name="p1" value="4"> None</label>
-    </div>
-
-    <div class="question"><div class="qtitle">25. (D2) What solution helped extend services to neighbourhoods without facilities?</div>
-      <label><input type="radio" name="p2" value="a"> Mobile lending units and pop-up reading events.</label>
-      <label><input type="radio" name="p2" value="b"> Raising late fees.</label>
-      <label><input type="radio" name="p2" value="c"> Closing libraries.</label>
-      <label><input type="radio" name="p2" value="d"> Increasing book prices.</label>
-    </div>
-
-    <div class="question"><div class="qtitle">26. (D3) Which paragraph mentions funding constraints?</div>
-      <label><input type="radio" name="p3" value="1"> Paragraph 1</label>
-      <label><input type="radio" name="p3" value="2"> Paragraph 2</label>
-      <label><input type="radio" name="p3" value="3"> Paragraph 3</label>
-      <label><input type="radio" name="p3" value="4"> None</label>
-    </div>
-
-    <div class="question"><div class="qtitle">27. (D4) What do proponents claim about investing in libraries?</div>
-      <label><input type="radio" name="p4" value="a"> It has no measurable benefits.</label>
-      <label><input type="radio" name="p4" value="b"> It yields educational and social returns that outweigh costs.</label>
-      <label><input type="radio" name="p4" value="c"> It only benefits the wealthy.</label>
-      <label><input type="radio" name="p4" value="d"> It should be avoided.</label>
-    </div>
-
-    <div class="question"><div class="qtitle">28. (D5) Which paragraph refers to community hubs?</div>
-      <label><input type="radio" name="p5" value="1"> Paragraph 1</label>
-      <label><input type="radio" name="p5" value="2"> Paragraph 2</label>
-      <label><input type="radio" name="p5" value="3"> Paragraph 3</label>
-      <label><input type="radio" name="p5" value="4"> None</label>
-    </div>
-
-    <div class="question"><div class="qtitle">29. (D6) What is emphasized as key to success?</div>
-      <label><input type="radio" name="p6" value="a"> Long-term planning and community involvement.</label>
-      <label><input type="radio" name="p6" value="b"> Cutting services immediately.</label>
-      <label><input type="radio" name="p6" value="c"> Increasing book prices only.</label>
-      <label><input type="radio" name="p6" value="d"> None of the above.</label>
-    </div>
-
-    <!-- SECTION 5: Standalone (27 preguntas) -->
-    <div class="section-header">
-      <h2>Parte 5 — Preguntas sueltas (27 preguntas)</h2>
-      <div class="timer" id="timer5">Tiempo: <span id="t5">24:00</span></div>
-      <div class="part-controls">
-        <button type="button" data-part="5" class="startPart">Iniciar</button>
-        <button type="button" data-part="5" class="pausePart">Pausar</button>
-        <button type="button" data-part="5" class="resetPart">Reset</button>
-      </div>
-    </div>
-
-    <!-- We'll reuse the previous standalone questions and keys (d1..d27) -->
-    <!-- 30..56 correspond to original 24..50 mapping; keep names d1..d27 -->
-    <div class="question"><div class="qtitle">30. (E1) Read: "Dear tenant: Please note that the main entrance will be replaced next Monday. Please use the side entrance." What is the writer's main purpose?</div>
-      <label><input type="radio" name="d1" value="a"> To apologize for noise.</label>
-      <label><input type="radio" name="d1" value="b"> To inform tenants about building access changes.</label>
-      <label><input type="radio" name="d1" value="c"> To advertise cleaning services.</label>
-      <label><input type="radio" name="d1" value="d"> To schedule a party.</label>
-    </div>
-
-    <div class="question"><div class="qtitle">31. (E2) "Tickets are refundable up to 48 hours before the event." If today is Friday and the event is Sunday at 6pm, what's the last time to request a refund?</div>
-      <label><input type="radio" name="d2" value="a"> Friday 6pm</label>
-      <label><input type="radio" name="d2" value="b"> Saturday 6pm</label>
-      <label><input type="radio" name="d2" value="c"> Thursday 6pm</label>
-      <label><input type="radio" name="d2" value="d"> Sunday 6pm</label>
-    </div>
-
-    <div class="question"><div class="qtitle">32. (E3) "Sales for the product doubled after the new advertisement." What can you infer?</div>
-      <label><input type="radio" name="d3" value="a"> The advertisement was probably effective.</label>
-      <label><input type="radio" name="d3" value="b"> Sales decreased.</label>
-      <label><input type="radio" name="d3" value="c"> The product was discontinued.</label>
-      <label><input type="radio" name="d3" value="d"> The company moved offices.</label>
-    </div>
-
-    <div class="question"><div class="qtitle">33. (E4) Choose the word closest in meaning to "mandatory":</div>
-      <label><input type="radio" name="d4" value="a"> Optional</label>
-      <label><input type="radio" name="d4" value="b"> Required</label>
-      <label><input type="radio" name="d4" value="c"> Rare</label>
-      <label><input type="radio" name="d4" value="d"> Expensive</label>
-    </div>
-
-    <div class="question"><div class="qtitle">34. (E5) Text: "A. The café opens at 8. B. It serves breakfast. C. It closes at 6." Which sentence mentions closing time?</div>
-      <label><input type="radio" name="d5" value="a"> A</label>
-      <label><input type="radio" name="d5" value="b"> B</label>
-      <label><input type="radio" name="d5" value="c"> C</label>
-      <label><input type="radio" name="d5" value="d"> None</label>
-    </div>
-
-    <div class="question"><div class="qtitle">35. (E6) "Our return policy allows exchanges within 14 days with receipt." A customer without a receipt can:</div>
-      <label><input type="radio" name="d6" value="a"> Exchange the item the same as with receipt.</label>
-      <label><input type="radio" name="d6" value="b"> Likely not be eligible under this policy.</label>
-      <label><input type="radio" name="d6" value="c"> Receive free merchandise.</label>
-      <label><input type="radio" name="d6" value="d"> Get a full store credit without conditions.</label>
-    </div>
-
-    <div class="question"><div class="qtitle">36. (E7) "They postponed the festival due to forecasted storms." The reason was:</div>
-      <label><input type="radio" name="d7" value="a"> Expected bad weather.</label>
-      <label><input type="radio" name="d7" value="b"> Lack of performers.</label>
-      <label><input type="radio" name="d7" value="c"> Budget surplus.</label>
-      <label><input type="radio" name="d7" value="d"> Too many attendees.</label>
-    </div>
-
-    <div class="question"><div class="qtitle">37. (E8) "This brochure explains how to recycle batteries safely." The brochure is intended to:</div>
-      <label><input type="radio" name="d8" value="a"> Inform about safe recycling.</label>
-      <label><input type="radio" name="d8" value="b"> Sell batteries.</label>
-      <label><input type="radio" name="d8" value="c"> Use batteries faster.</label>
-      <label><input type="radio" name="d8" value="d"> None of the above.</label>
-    </div>
-
-    <div class="question"><div class="qtitle">38. (E9) "Text: 1. Many commute by bicycle. 2. The city built new lanes. 3. Accidents decreased." Which paragraph mentions accidents?</div>
-      <label><input type="radio" name="d9" value="1"> 1</label>
-      <label><input type="radio" name="d9" value="2"> 2</label>
-      <label><input type="radio" name="d9" value="3"> 3</label>
-      <label><input type="radio" name="d9" value="4"> None</label>
-    </div>
-
-    <div class="question"><div class="qtitle">39. (E10) A sign: "No parking between 2am-5am." If you park at 3am, you:</div>
-      <label><input type="radio" name="d10" value="a"> Are violating the sign.</label>
-      <label><input type="radio" name="d10" value="b"> Are fine.</label>
-      <label><input type="radio" name="d10" value="c"> Will get a discount.</label>
-      <label><input type="radio" name="d10" value="d"> Will be given a prize.</label>
-    </div>
-
-    <div class="question"><div class="qtitle">40. (E11) "He arrived early and prepared the room." We can infer he:</div>
-      <label><input type="radio" name="d11" value="a"> Was late.</label>
-      <label><input type="radio" name="d11" value="b"> Was proactive and ready.</label>
-      <label><input type="radio" name="d11" value="c"> Forgot everything.</label>
-      <label><input type="radio" name="d11" value="d"> Cancelled the meeting.</label>
-    </div>
-
-    <div class="question"><div class="qtitle">41. (E12) "Allocate" most nearly means:</div>
-      <label><input type="radio" name="d12" value="a"> Distribute for a purpose</label>
-      <label><input type="radio" name="d12" value="b"> Destroy</label>
-      <label><input type="radio" name="d12" value="c"> Hide</label>
-      <label><input type="radio" name="d12" value="d"> Ignore</label>
-    </div>
-
-    <div class="question"><div class="qtitle">42. (E13) "Office closes at lunchtime on Fridays." Which answer is true?</div>
-      <label><input type="radio" name="d13" value="a"> The office is open all Friday afternoon.</label>
-      <label><input type="radio" name="d13" value="b"> The office does not open in the morning.</label>
-      <label><input type="radio" name="d13" value="c"> The office closes at lunch on Fridays.</label>
-      <label><input type="radio" name="d13" value="d"> The office is closed every day.</label>
-    </div>
-
-    <div class="question"><div class="qtitle">43. (E14) "A. The library opens at 9. B. Free wifi is available. C. No food allowed." Which sentence mentions wifi?</div>
-      <label><input type="radio" name="d14" value="a"> A</label>
-      <label><input type="radio" name="d14" value="b"> B</label>
-      <label><input type="radio" name="d14" value="c"> C</label>
-      <label><input type="radio" name="d14" value="d"> None</label>
-    </div>
-
-    <div class="question"><div class="qtitle">44. (E15) "The bus arrives every 20 minutes from 6am." If you miss a bus at 7:00am, next one is at:</div>
-      <label><input type="radio" name="d15" value="a"> 7:05am</label>
-      <label><input type="radio" name="d15" value="b"> 7:20am</label>
-      <label><input type="radio" name="d15" value="c"> 6:40am</label>
-      <label><input type="radio" name="d15" value="d"> 8:00am</label>
-    </div>
-
-    <div class="question"><div class="qtitle">45. (E16) Match: 1=Refunds, 2=Opening hours, 3=Contact email. Which item best fits "support@example.com"?</div>
-      <label><input type="radio" name="d16" value="1"> 1</label>
-      <label><input type="radio" name="d16" value="2"> 2</label>
-      <label><input type="radio" name="d16" value="3"> 3</label>
-      <label><input type="radio" name="d16" value="4"> None</label>
-    </div>
-
-    <div class="question"><div class="qtitle">46. (E17) "This coupon is valid for one use only." Which statement is correct?</div>
-      <label><input type="radio" name="d17" value="a"> You can use it multiple times.</label>
-      <label><input type="radio" name="d17" value="b"> It can be used once.</label>
-      <label><input type="radio" name="d17" value="c"> It is always valid.</label>
-      <label><input type="radio" name="d17" value="d"> It gives free shipping forever.</label>
-    </div>
-
-    <div class="question"><div class="qtitle">47. (E18) "Affordable" means:</div>
-      <label><input type="radio" name="d18" value="a"> Cheap and unusable</label>
-      <label><input type="radio" name="d18" value="b"> Priced reasonably</label>
-      <label><input type="radio" name="d18" value="c"> Impossible to buy</label>
-      <label><input type="radio" name="d18" value="d"> Expensive</label>
-    </div>
-
-    <div class="question"><div class="qtitle">48. (E19) "1. The tour starts at 10. 2. Wear comfortable shoes. 3. Bring water." Which paragraph tells you to bring water?</div>
-      <label><input type="radio" name="d19" value="1"> 1</label>
-      <label><input type="radio" name="d19" value="2"> 2</label>
-      <label><input type="radio" name="d19" value="3"> 3</label>
-      <label><input type="radio" name="d19" value="4"> None</label>
-    </div>
-
-    <div class="question"><div class="qtitle">49. (E20) "The new café offers vegan options and a quiet corner for reading." What audience might the café attract?</div>
-      <label><input type="radio" name="d20" value="a"> People who prefer loud music.</label>
-      <label><input type="radio" name="d20" value="b"> Readers and those seeking plant-based food.</label>
-      <label><input type="radio" name="d20" value="c"> Car mechanics.</label>
-      <label><input type="radio" name="d20" value="d"> None of the above.</label>
-    </div>
-
-    <div class="question"><div class="qtitle">50. (E21) "Employees may reserve the conference room up to two weeks in advance." If today is May 1, what's the earliest date you can reserve for?</div>
-      <label><input type="radio" name="d21" value="a"> May 15</label>
-      <label><input type="radio" name="d21" value="b"> May 8</label>
-      <label><input type="radio" name="d21" value="c"> May 1</label>
-      <label><input type="radio" name="d21" value="d"> April 15</label>
-    </div>
-
-    <div class="question"><div class="qtitle">51. (E22) "This flyer asks for volunteers to help at the charity run." The flyer aims to:</div>
-      <label><input type="radio" name="d22" value="a"> Recruit volunteers.</label>
-      <label><input type="radio" name="d22" value="b"> Sell tickets.</label>
-      <label><input type="radio" name="d22" value="c"> Cancel the event.</label>
-      <label><input type="radio" name="d22" value="d"> None of the above.</label>
-    </div>
-
-    <div class="question"><div class="qtitle">52. (E23) "1. The exhibition opens Monday. 2. Entry is free on the first day. 3. Tickets sold afterwards." Which paragraph mentions free entry?</div>
-      <label><input type="radio" name="d23" value="1"> 1</label>
-      <label><input type="radio" name="d23" value="2"> 2</label>
-      <label><input type="radio" name="d23" value="3"> 3</label>
-      <label><input type="radio" name="d23" value="4"> None</label>
-    </div>
-
-    <div class="question"><div class="qtitle">53. (E24) "He checked the schedule twice to avoid mistakes." What trait does this suggest?</div>
-      <label><input type="radio" name="d24" value="a"> Carelessness</label>
-      <label><input type="radio" name="d24" value="b"> Attention to detail</label>
-      <label><input type="radio" name="d24" value="c"> Laziness</label>
-      <label><input type="radio" name="d24" value="d"> Rudeness</label>
-    </div>
-
-    <div class="question"><div class="qtitle">54. (E25) "Phone support is available 9am–5pm weekdays." When is support not available?</div>
-      <label><input type="radio" name="d25" value="a"> 10am Tuesday</label>
-      <label><input type="radio" name="d25" value="b"> 6pm Monday</label>
-      <label><input type="radio" name="d25" value="c"> 11am Thursday</label>
-      <label><input type="radio" name="d25" value="d"> 2pm Wednesday</label>
-    </div>
-
-    <div class="question"><div class="qtitle">55. (E26) "Temporary" most nearly means:</div>
-      <label><input type="radio" name="d26" value="a"> Permanent</label>
-      <label><input type="radio" name="d26" value="b"> Short-term</label>
-      <label><input type="radio" name="d26" value="c"> Expensive</label>
-      <label><input type="radio" name="d26" value="d"> Unknown</label>
-    </div>
-
-    <div class="question"><div class="qtitle">56. (E27) Short notice: "The museum seeks donations to restore a painting damaged last year." What is the main idea?</div>
-      <label><input type="radio" name="d27" value="a"> The museum is closing permanently.</label>
-      <label><input type="radio" name="d27" value="b"> The museum requests donations for restoration.</label>
-      <label><input type="radio" name="d27" value="c"> The museum will sell paintings.</label>
-      <label><input type="radio" name="d27" value="d"> The museum plans a new exhibition only for children.</label>
-    </div>
-
-    <!-- bottom controls -->
-    <div class="controls">
-      <button type="button" id="submitBtn">Enviar y Calcular Score</button>
-      <button type="button" id="resetBtn" class="secondary">Resetear formulario</button>
-      <label style="margin-left:6px;"><input type="checkbox" id="reveal"> Mostrar respuestas correctas</label>
-    </div>
-
-    <div id="result" class="result"></div>
-    <div id="answers" class="answers"></div>
-
-  </form>
-
-  <script>
-    /*****************************
-     * Config y llaves de respuestas
-     *****************************/
-    // Key: coincide con los "name" usados en inputs
-    const key = {
-      // Passage A (a1..a8)
-      a1:'b', a2:'2', a3:'b', a4:'b', a5:'b', a6:'3', a7:'b', a8:'b',
-      // Passage B (b1..b8)
-      b1:'b', b2:'2', b3:'c', b4:'a', b5:'b', b6:'2', b7:'a', b8:'b',
-      // Passage C (c1..c7)
-      c1:'a', c2:'2', c3:'a', c4:'b', c5:'a', c6:'3', c7:'a',
-      // Passage D (p1..p6) -> usamos p1..p6 (p = passage D)
-      p1:'1', p2:'a', p3:'2', p4:'b', p5:'1', p6:'a',
-      // Standalone (d1..d27)
-      d1:'b', d2:'a', d3:'a', d4:'b', d5:'c', d6:'b', d7:'a', d8:'a', d9:'3', d10:'a',
-      d11:'b', d12:'a', d13:'c', d14:'b', d15:'b', d16:'3', d17:'b', d18:'b', d19:'3',
-      d20:'b', d21:'b', d22:'a', d23:'2', d24:'b', d25:'b', d26:'b', d27:'b'
-    };
-
-    // Part definitions -> arrays de nombres de preguntas por parte (para timers / bloqueo)
-    const parts = {
-      1: ['a1','a2','a3','a4','a5','a6','a7','a8'],
-      2: ['b1','b2','b3','b4','b5','b6','b7','b8'],
-      3: ['c1','c2','c3','c4','c5','c6','c7'],
-      4: ['p1','p2','p3','p4','p5','p6'],
-      5: ['d1','d2','d3','d4','d5','d6','d7','d8','d9','d10','d11','d12','d13','d14','d15','d16','d17','d18','d19','d20','d21','d22','d23','d24','d25','d26','d27']
-    };
-
-    // Default timers por parte (en segundos) — ajustables
-    const defaultTimes = {1:12*60, 2:12*60, 3:12*60, 4:18*60, 5:24*60};
-
-    /*****************************
-     * Estado runtime
-     *****************************/
-    let timers = {}; // interval IDs
-    let timesLeft = {}; // segundos restantes
-    for (const p in defaultTimes) timesLeft[p] = defaultTimes[p];
-
-    // Estado de guardado (localStorage key)
-    const STORAGE_KEY = 'celpip_reading_sim_v2_answers';
-
-    /*****************************
-     * Utilidades DOM y guardado
-     *****************************/
-    const saveStatusEl = document.getElementById('saveStatus');
-
-    function setSaveStatus(msg) {
-      saveStatusEl.textContent = msg;
-    }
-
-    // Lee todos los inputs del form y guarda en localStorage
-    function saveAnswersToStorage() {
-      const data = {};
-      for (const name in key) {
-        const val = getValue(name);
-        if (val !== '') data[name] = val;
-      }
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-      setSaveStatus('Guardado automáticamente ('+new Date().toLocaleString()+')');
-    }
-
-    // Carga guardado e inserta respuestas en el formulario
-    function loadAnswersFromStorage() {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) { setSaveStatus('No hay guardado'); return; }
-      try {
-        const obj = JSON.parse(raw);
-        for (const name in obj) {
-          const val = obj[name];
-          // Try radios
-          const radios = document.getElementsByName(name);
-          if (radios && radios.length>0) {
-            for (let r of radios) { r.checked = (r.value === val); }
-          } else {
-            const el = document.querySelector('[name="'+name+'"]');
-            if (el) el.value = val;
-          }
+    <div class="container">
+        <div class="header">
+            <h1>📚 CELPIP Reading Mock Test</h1>
+            <p>Practice Test - 4 Parts</p>
+            <div class="timer" id="timer">⏱️ Time: 00:00</div>
+        </div>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressBar"></div>
+        </div>
+
+        <div class="content" id="content">
+            <!-- Welcome Screen -->
+            <div class="welcome-screen" id="welcomeScreen">
+                <h2>Welcome to CELPIP Reading Practice Test</h2>
+                <p>This practice test simulates the actual CELPIP Reading Test format.</p>
+                <p><strong>The test consists of 4 parts:</strong></p>
+                <ul style="text-align: left; max-width: 600px; margin: 20px auto; line-height: 2;">
+                    <li><strong>Part 1:</strong> Reading Correspondence (6 questions)</li>
+                    <li><strong>Part 2:</strong> Reading to Apply a Diagram (5 questions)</li>
+                    <li><strong>Part 3:</strong> Reading for Information (6 questions)</li>
+                    <li><strong>Part 4:</strong> Reading for Viewpoints (7 questions)</li>
+                </ul>
+                <p><strong>Total Questions: 24</strong></p>
+                <p>⏰ Approximate time: 55-60 minutes</p>
+                <p style="margin-top: 30px; color: #666; font-size: 0.95em;">Note: This is a practice test. You can navigate between questions and change your answers.</p>
+                <button class="btn" onclick="startTest()">Start Test</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            // PART 1: Reading Correspondence
+            {
+                part: 1,
+                partName: "Reading Correspondence",
+                partInstructions: "Read the email message below and answer the questions.",
+                passage: `<div class="email-header">
+                    <strong>From:</strong> Sarah Mitchell (s.mitchell@techcorp.com)<br>
+                    <strong>To:</strong> All Department Staff<br>
+                    <strong>Subject:</strong> Important: Office Renovation Update<br>
+                    <strong>Date:</strong> October 2, 2025
+                </div>
+                <p>Dear Team,</p>
+                <p>I hope this message finds you well. I'm writing to inform you about the upcoming office renovation that will take place from October 15 to November 15, 2025.</p>
+                <p>During this period, our main office on the third floor will be completely closed. However, we've secured a temporary workspace on the second floor in Conference Rooms B and C. Please note that these spaces have limited capacity, so we're implementing a rotating schedule.</p>
+                <p>Employees whose last names begin with A-M will work from the temporary office on Mondays, Wednesdays, and Fridays. Those with last names beginning with N-Z will use the space on Tuesdays and Thursdays. On your off-days, you'll be expected to work from home unless your role requires physical presence, in which case you should contact your direct supervisor.</p>
+                <p>The IT department will ensure that all necessary equipment is available in the temporary location, including printers, scanners, and stable internet connection. If you have any special equipment needs, please submit a request to it-support@techcorp.com by October 10.</p>
+                <p>We understand this may cause some inconvenience, but the renovation will significantly improve our working environment with better lighting, updated workstations, and enhanced collaborative spaces. We appreciate your patience and flexibility during this transition.</p>
+                <p>If you have any questions or concerns, please don't hesitate to reach out to me directly.</p>
+                <p>Best regards,<br>Sarah Mitchell<br>Operations Manager</p>`,
+                question: "What is the main purpose of this email?",
+                options: [
+                    "To announce a new workplace policy",
+                    "To inform staff about office renovation arrangements",
+                    "To invite employees to a company meeting",
+                    "To request feedback on office improvements"
+                ],
+                correct: 1
+            },
+            {
+                part: 1,
+                passage: "",
+                question: "According to the email, when will the renovation begin?",
+                options: [
+                    "October 2, 2025",
+                    "October 10, 2025",
+                    "October 15, 2025",
+                    "November 15, 2025"
+                ],
+                correct: 2
+            },
+            {
+                part: 1,
+                passage: "",
+                question: "Where will employees work during the renovation?",
+                options: [
+                    "Main office on the third floor",
+                    "Conference Rooms B and C on the second floor",
+                    "A different building downtown",
+                    "Exclusively from home"
+                ],
+                correct: 1
+            },
+            {
+                part: 1,
+                passage: "",
+                question: "An employee named Robert Zhang should use the temporary office on which days?",
+                options: [
+                    "Mondays, Wednesdays, and Fridays",
+                    "Tuesdays and Thursdays",
+                    "Every weekday",
+                    "Only when required by supervisor"
+                ],
+                correct: 1
+            },
+            {
+                part: 1,
+                passage: "",
+                question: "What should employees do if they need special equipment?",
+                options: [
+                    "Contact their supervisor immediately",
+                    "Wait until after the renovation",
+                    "Submit a request to IT support by October 10",
+                    "Bring their own equipment from home"
+                ],
+                correct: 2
+            },
+            {
+                part: 1,
+                passage: "",
+                question: "What benefit of the renovation is mentioned in the email?",
+                options: [
+                    "Increased office space",
+                    "Better lighting and updated workstations",
+                    "New company cafeteria",
+                    "Additional parking spaces"
+                ],
+                correct: 1
+            },
+
+            // PART 2: Reading to Apply a Diagram
+            {
+                part: 2,
+                partName: "Reading to Apply a Diagram",
+                partInstructions: "Read the floor plan and information about the community center, then answer the questions.",
+                passage: `<h4>Riverside Community Center - Main Floor</h4>
+                <div class="diagram-container">
+                    <div class="floor-plan">
+                        <div class="room" style="background: #ffebee;">Reception<br>(Room 101)</div>
+                        <div class="room" style="background: #e3f2fd;">Computer Lab<br>(Room 102)<br>Capacity: 15</div>
+                        <div class="room" style="background: #f3e5f5;">Arts Studio<br>(Room 103)<br>Capacity: 20</div>
+                        <div class="room" style="background: #e8f5e9;">Fitness Room<br>(Room 104)<br>Capacity: 25</div>
+                        <div class="room" style="background: #fff3e0;">Kitchen<br>(Room 105)</div>
+                        <div class="room" style="background: #fce4ec;">Multi-purpose Hall<br>(Room 106)<br>Capacity: 100</div>
+                        <div class="room" style="background: #e0f2f1;">Children's Play Area<br>(Room 107)<br>Ages 3-8</div>
+                        <div class="room" style="background: #f1f8e9;">Library<br>(Room 108)<br>Quiet Zone</div>
+                        <div class="room" style="background: #ede7f6;">Meeting Rooms<br>(Rooms 109-110)<br>Capacity: 10 each</div>
+                    </div>
+                </div>
+                <p><strong>Operating Hours:</strong> Monday-Friday: 8:00 AM - 10:00 PM | Saturday-Sunday: 9:00 AM - 8:00 PM</p>
+                <p><strong>Important Notes:</strong></p>
+                <ul>
+                    <li>All rooms except the Multi-purpose Hall require advance booking</li>
+                    <li>The Computer Lab offers free internet access during operating hours</li>
+                    <li>The Fitness Room requires membership or day pass</li>
+                    <li>Children under 12 must be accompanied by an adult in all areas except the Children's Play Area</li>
+                    <li>The Library maintains a strict quiet policy</li>
+                </ul>`,
+                question: "Which room has the largest capacity?",
+                options: [
+                    "Fitness Room",
+                    "Arts Studio",
+                    "Multi-purpose Hall",
+                    "Computer Lab"
+                ],
+                correct: 2
+            },
+            {
+                part: 2,
+                passage: "",
+                question: "A parent wants to leave their 7-year-old child while attending a meeting. Which room is suitable?",
+                options: [
+                    "Library",
+                    "Computer Lab",
+                    "Children's Play Area",
+                    "Arts Studio"
+                ],
+                correct: 2
+            },
+            {
+                part: 2,
+                passage: "",
+                question: "Which statement is correct about booking rooms?",
+                options: [
+                    "All rooms require advance booking",
+                    "No rooms require advance booking",
+                    "Only the Multi-purpose Hall doesn't require advance booking",
+                    "Only meeting rooms require advance booking"
+                ],
+                correct: 2
+            },
+            {
+                part: 2,
+                passage: "",
+                question: "What is required to use the Fitness Room?",
+                options: [
+                    "Only advance booking",
+                    "Membership or day pass",
+                    "Nothing, it's free for all",
+                    "Adult supervision"
+                ],
+                correct: 1
+            },
+            {
+                part: 2,
+                passage: "",
+                question: "If someone wants to work on their laptop in a quiet environment on Saturday morning, which room would be most suitable?",
+                options: [
+                    "Computer Lab - offers internet and computers",
+                    "Library - quiet zone with tables",
+                    "Meeting Room - small and private",
+                    "Arts Studio - creative environment"
+                ],
+                correct: 1
+            },
+
+            // PART 3: Reading for Information
+            {
+                part: 3,
+                partName: "Reading for Information",
+                partInstructions: "Read the article about urban gardening and answer the questions.",
+                passage: `<h4>Urban Gardening: Growing Food in the City</h4>
+                <p>Urban gardening has experienced a remarkable surge in popularity over the past decade, transforming underutilized city spaces into productive green oases. From rooftop gardens to community plots, city dwellers are discovering the numerous benefits of growing their own food.</p>
+                
+                <p>One of the primary advantages of urban gardening is improved access to fresh, nutritious produce. In many urban areas, particularly in low-income neighborhoods often referred to as "food deserts," residents have limited access to affordable fruits and vegetables. Community gardens help bridge this gap by providing a local source of healthy food while simultaneously reducing the environmental impact associated with transporting produce over long distances.</p>
+                
+                <p>Beyond nutrition, urban gardens offer significant environmental benefits. Plants in urban settings help reduce air pollution by absorbing carbon dioxide and releasing oxygen. They also mitigate the urban heat island effect, where cities become significantly warmer than surrounding rural areas due to heat-absorbing concrete and asphalt. Gardens create cooling effects through shade and evapotranspiration, potentially reducing building cooling costs by up to 25% in some cases.</p>
+                
+                <p>The social dimension of urban gardening cannot be overlooked. Community gardens serve as gathering spaces where neighbors can meet, share knowledge, and build relationships. Research has shown that areas with community gardens experience reduced crime rates and increased property values. These gardens also provide educational opportunities, teaching children and adults about food production, ecology, and nutrition.</p>
+                
+                <p>However, urban gardening faces several challenges. Limited space is the most obvious obstacle, requiring creative solutions such as vertical gardening and container cultivation. Soil contamination is another serious concern, especially in former industrial areas where heavy metals and other pollutants may be present. Urban gardeners must test their soil and, if necessary, use raised beds with imported clean soil.</p>
+                
+                <p>Water access and management present additional complications. While some cities have implemented programs to provide water access to community gardens, others leave gardeners to navigate complex bureaucracies or pay high costs. Implementing water-efficient irrigation systems like drip irrigation can help, but requires initial investment.</p>
+                
+                <p>Despite these challenges, the urban gardening movement continues to grow, supported by municipal governments, non-profit organizations, and enthusiastic citizens. Many cities now have policies specifically designed to promote urban agriculture, including tax incentives for rooftop gardens and streamlined permitting processes for community plots.</p>`,
+                question: "According to the article, what is a 'food desert'?",
+                options: [
+                    "An area with no grocery stores",
+                    "A low-income neighborhood with limited access to affordable healthy food",
+                    "A desert region where food cannot grow",
+                    "An urban area with only fast food restaurants"
+                ],
+                correct: 1
+            },
+            {
+                part: 3,
+                passage: "",
+                question: "How can urban gardens help reduce building cooling costs?",
+                options: [
+                    "By blocking sunlight completely",
+                    "Through providing shade and evapotranspiration",
+                    "By generating electricity",
+                    "Through reducing water usage"
+                ],
+                correct: 1
+            },
+            {
+                part: 3,
+                passage: "",
+                question: "What social benefit of community gardens is mentioned?",
+                options: [
+                    "Increased job opportunities",
+                    "Free food for everyone",
+                    "Reduced crime rates and increased property values",
+                    "Better public transportation"
+                ],
+                correct: 2
+            },
+            {
+                part: 3,
+                passage: "",
+                question: "Why is soil contamination a concern in urban areas?",
+                options: [
+                    "Cities have no natural soil",
+                    "Former industrial areas may contain heavy metals and pollutants",
+                    "Urban soil is too dry",
+                    "Concrete prevents soil formation"
+                ],
+                correct: 1
+            },
+            {
+                part: 3,
+                passage: "",
+                question: "What solution does the article suggest for contaminated soil?",
+                options: [
+                    "Chemical treatment of existing soil",
+                    "Abandoning urban gardening in those areas",
+                    "Using raised beds with imported clean soil",
+                    "Planting only decorative flowers"
+                ],
+                correct: 2
+            },
+            {
+                part: 3,
+                passage: "",
+                question: "According to the article, how are governments supporting urban gardening?",
+                options: [
+                    "By making it mandatory for all buildings",
+                    "Through tax incentives and streamlined permitting",
+                    "By providing free seeds to everyone",
+                    "Through banning traditional parks"
+                ],
+                correct: 1
+            },
+
+            // PART 4: Reading for Viewpoints
+            {
+                part: 4,
+                partName: "Reading for Viewpoints",
+                partInstructions: "Read the two opinions about remote work and answer the questions.",
+                passage: `<h4>Should Companies Require Employees to Return to the Office?</h4>
+                
+                <div style="background: #e8f5e9; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <h4 style="color: #2e7d32;">Opinion A - By Marcus Thompson, HR Director</h4>
+                    <p>The push to bring employees back to physical offices is not about control—it's about collaboration, culture, and career development. While remote work offered a necessary solution during the pandemic, the long-term costs to organizational effectiveness are becoming increasingly clear.</p>
+                    
+                    <p>In-person interaction fosters spontaneous collaboration that video calls simply cannot replicate. The casual conversations by the coffee machine, the impromptu brainstorming sessions, and the ability to read body language during meetings all contribute to innovation and problem-solving. Remote work eliminates these organic interactions, leading to silos and reduced creativity.</p>
+                    
+                    <p>Company culture suffers significantly in virtual environments. New employees struggle to integrate into team dynamics, understand unwritten norms, and build meaningful relationships with colleagues. Mentorship becomes transactional rather than organic, potentially stunting career development for junior staff who benefit most from observing and learning from experienced colleagues.</p>
+                    
+                    <p>Furthermore, the boundary between work and personal life has blurred dangerously for remote workers, leading to burnout. In the office, leaving work behind is literal—you physically leave the building. At home, the laptop is always there, tempting employees to check just one more email.</p>
+                    
+                    <p>I advocate for a hybrid model requiring at least three days in the office. This maintains the benefits of flexibility while preserving the irreplaceable value of face-to-face collaboration.</p>
+                </div>
+
+                <div style="background: #e3f2fd; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <h4 style="color: #1565c0;">Opinion B - By Jennifer Walters, Technology Consultant</h4>
+                    <p>The resistance to remote work represents outdated thinking that prioritizes appearance over results. Companies clinging to office-first policies will lose top talent to more progressive competitors who trust their employees to work effectively from anywhere.</p>
+                    
+                    <p>Remote work dramatically improves work-life balance, allowing employees to eliminate exhausting commutes—which average two hours daily for many urban workers—giving them more time for family, exercise, and personal interests. This leads to happier, more productive employees. Study after study shows remote workers are actually more productive than their office-based counterparts, largely due to fewer interruptions and the ability to work during their peak performance hours.</p>
+                    
+                    <p>The collaboration argument doesn't hold up to scrutiny. Modern technology provides excellent tools for virtual teamwork. Video conferences, collaborative documents, and project management platforms enable effective coordination across time zones and geographies. Many successful tech companies have operated with distributed teams for years, proving it's not only viable but advantageous.</p>
+                    
+                    <p>Forced office attendance also has significant equity implications. It disadvantages parents, caregivers, people with disabilities, and those living in expensive cities who could otherwise access opportunities while living in more affordable areas. Remote work democratizes access to good jobs.</p>
+                    
+                    <p>Environmental benefits cannot be ignored either. Fewer commutes mean reduced carbon emissions, less traffic congestion, and lower pollution. If we're serious about climate change, maintaining unnecessary office attendance is hypocritical.</p>
+                    
+                    <p>Companies should focus on outcomes, not hours logged in a specific location. Hybrid options are fine for those who want them, but mandatory office days are regressive and counterproductive.</p>
+                </div>`,
+                question: "What is Marcus Thompson's main argument for office work?",
+                options: [
+                    "Offices are more cost-effective for companies",
+                    "In-person interaction fosters collaboration, culture, and career development",
+                    "Remote work is impossible with current technology",
+                    "All employees prefer working in offices"
+                ],
+                correct: 1
+            },
+            {
+                part: 4,
+                passage: "",
+                question: "According to Opinion A, how does remote work affect new employees?",
+                options: [
+                    "They learn faster than in offices",
+                    "They struggle to integrate and understand team dynamics",
+                    "They become more independent",
+                    "They have better mentorship opportunities"
+                ],
+                correct: 1
+            },
+            {
+                part: 4,
+                passage: "",
+                question: "What does Jennifer Walters say about productivity in remote work?",
+                options: [
+                    "It decreases significantly",
+                    "It remains the same as office work",
+                    "Remote workers are more productive due to fewer interruptions",
+                    "Only certain industries can maintain productivity remotely"
+                ],
+                correct: 2
+            },
+            {
+                part: 4,
+                passage: "",
+                question: "Which viewpoint mentions environmental benefits?",
+                options: [
+                    "Only Opinion A",
+                    "Only Opinion B",
+                    "Both opinions",
+                    "Neither opinion"
+                ],
+                correct: 1
+            },
+            {
+                part: 4,
+                passage: "",
+                question: "What solution does Marcus Thompson propose?",
+                options: [
+                    "Complete return to office",
+                    "Permanent remote work for everyone",
+                    "A hybrid model with at least three days in office",
+                    "Letting each employee choose freely"
+                ],
+                correct: 2
+            },
+            {
+                part: 4,
+                passage: "",
+                question: "According to Opinion B, what is an equity advantage of remote work?",
+                options: [
+                    "Everyone earns the same salary",
+                    "It democratizes access to jobs for parents, caregivers, and people with disabilities",
+                    "Companies must hire more diverse staff",
+                    "Office space becomes cheaper"
+                ],
+                correct: 1
+            },
+            {
+                part: 4,
+                passage: "",
+                question: "On which point do both authors seem to find some agreement?",
+                options: [
+                    "Office work is completely obsolete",
+                    "Remote work has no benefits",
+                    "Hybrid models could offer some value",
+                    "Technology cannot facilitate collaboration"
+                ],
+                correct: 2
+            }
+        ];
+
+        let currentQuestion = -1;
+        let userAnswers = {};
+        let startTime;
+        let timerInterval;
+        let currentPart = 0;
+
+        function startTest() {
+            document.getElementById('welcomeScreen').style.display = 'none';
+            showPartIntro(1);
+            startTimer();
         }
-        setSaveStatus('Respuestas cargadas desde guardado ('+new Date().toLocaleString()+')');
-      } catch (e) {
-        console.error(e);
-        setSaveStatus('Error al cargar guardado');
-      }
-    }
 
-    // Clear saved data
-    document.getElementById('clearStorage').addEventListener('click', function(){
-      if (confirm('¿Borrar los datos guardados localmente?')) {
-        localStorage.removeItem(STORAGE_KEY);
-        setSaveStatus('Guardado borrado');
-      }
-    });
-
-    // Hook: on any change in the form, save (debounced)
-    let saveTimer = null;
-    document.getElementById('testForm').addEventListener('change', function(e){
-      if (saveTimer) clearTimeout(saveTimer);
-      saveTimer = setTimeout(saveAnswersToStorage, 700);
-    });
-
-    // getValue helper
-    function getValue(name) {
-      const els = document.getElementsByName(name);
-      if (!els || els.length===0) {
-        const el = document.querySelector('[name="'+name+'"]');
-        return el ? el.value : '';
-      }
-      for (let i=0;i<els.length;i++){
-        if (els[i].checked) return els[i].value;
-      }
-      return '';
-    }
-
-    // Set disabled for a list of question names
-    function setDisabledForQuestions(names, disable=true) {
-      names.forEach(name=>{
-        const els = document.getElementsByName(name);
-        if (!els || els.length===0) return;
-        for (let i=0;i<els.length;i++){
-          els[i].disabled = disable;
+        function showPartIntro(partNumber) {
+            currentPart = partNumber;
+            const partQuestions = questions.filter(q => q.part === partNumber);
+            const partName = partQuestions[0].partName;
+            const partInstructions = partQuestions[0].partInstructions;
+            
+            const content = document.getElementById('content');
+            content.innerHTML = `
+                <div class="part-intro">
+                    <h2>Part ${partNumber}: ${partName}</h2>
+                    <p style="font-size: 1.2em; margin: 20px 0;">${partInstructions}</p>
+                    <p style="font-size: 1em; margin-top: 30px;">This part contains ${partQuestions.length} questions.</p>
+                    <button class="btn" onclick="startPart(${partNumber})">Begin Part ${partNumber}</button>
+                </div>
+            `;
         }
-        // Add visual indicator on containing .question if any
-        const any = document.querySelector('[name="'+name+'"]');
-        if (any) {
-          const qDiv = any.closest('.question');
-          if (qDiv) {
-            if (disable) qDiv.classList.add('disabled'); else qDiv.classList.remove('disabled');
-          }
+
+        function startPart(partNumber) {
+            const firstQuestionIndex = questions.findIndex(q => q.part === partNumber);
+            currentQuestion = firstQuestionIndex;
+            showQuestion();
         }
-      });
-    }
 
-    /*****************************
-     * Timers por parte
-     *****************************/
-    function formatTime(sec) {
-      const m = Math.floor(sec/60).toString().padStart(2,'0');
-      const s = (sec%60).toString().padStart(2,'0');
-      return m+':'+s;
-    }
-
-    function updateTimerDisplay(part) {
-      const el = document.getElementById('t'+part);
-      if (el) el.textContent = formatTime(timesLeft[part]);
-    }
-
-    function startTimer(part) {
-      if (timers[part]) return; // already running
-      timers[part] = setInterval(()=>{
-        timesLeft[part]--;
-        updateTimerDisplay(part);
-        if (timesLeft[part] <= 0) {
-          clearInterval(timers[part]);
-          timers[part] = null;
-          timesLeft[part] = 0;
-          updateTimerDisplay(part);
-          // lock part questions
-          setDisabledForQuestions(parts[part], true);
-          alert('Se acabó el tiempo de la Parte ' + part + '. Las preguntas de esta sección se han bloqueado.');
-          // if last part, auto-submit
-          if (parseInt(part) === Math.max(...Object.keys(parts).map(x=>parseInt(x)))) {
-            document.getElementById('submitBtn').click();
-          }
+        function startTimer() {
+            startTime = Date.now();
+            timerInterval = setInterval(updateTimer, 1000);
         }
-      }, 1000);
-    }
 
-    function pauseTimer(part) {
-      if (timers[part]) {
-        clearInterval(timers[part]);
-        timers[part] = null;
-      }
-    }
+        function updateTimer() {
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            const minutes = Math.floor(elapsed / 60);
+            const seconds = elapsed % 60;
+            document.getElementById('timer').textContent = 
+                `⏱️ Time: ${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        }
 
-    function resetTimer(part) {
-      pauseTimer(part);
-      timesLeft[part] = defaultTimes[part];
-      updateTimerDisplay(part);
-      // unlock questions for that part
-      setDisabledForQuestions(parts[part], false);
-    }
+        function showQuestion() {
+            const question = questions[currentQuestion];
+            const content = document.getElementById('content');
+            
+            const isNewPart = currentQuestion === 0 || 
+                            questions[currentQuestion].part !== questions[currentQuestion - 1].part;
+            
+            const passageHTML = question.passage ? 
+                `<div class="reading-passage">${question.passage}</div>` : '';
+            
+            const partHeaderHTML = isNewPart ? 
+                `<div class="part-header">
+                    <h3>Part ${question.part}: ${question.partName}</h3>
+                    <p>${question.partInstructions}</p>
+                </div>` : '';
 
-    // Bind buttons start/pause/reset
-    document.querySelectorAll('.startPart').forEach(btn=>{
-      btn.addEventListener('click', function(){
-        const p = this.dataset.part;
-        startTimer(p);
-      });
-    });
-    document.querySelectorAll('.pausePart').forEach(btn=>{
-      btn.addEventListener('click', function(){
-        const p = this.dataset.part;
-        pauseTimer(p);
-      });
-    });
-    document.querySelectorAll('.resetPart').forEach(btn=>{
-      btn.addEventListener('click', function(){
-        const p = this.dataset.part;
-        if (confirm('Resetear tiempo y desbloquear la parte '+p+'?')) resetTimer(p);
-      });
-    });
+            content.innerHTML = `
+                ${partHeaderHTML}
+                ${passageHTML}
+                <div class="question-container active">
+                    <div class="question-info">
+                        <strong>Question ${currentQuestion + 1} of ${questions.length}</strong> | Part ${question.part}
+                    </div>
+                    <div class="question-text">${question.question}</div>
+                    <ul class="options">
+                        ${question.options.map((option, index) => `
+                            <li class="option ${userAnswers[currentQuestion] === index ? 'selected' : ''}" 
+                                onclick="selectOption(${index})">
+                                <input type="radio" name="answer" value="${index}" 
+                                    ${userAnswers[currentQuestion] === index ? 'checked' : ''}>
+                                <span>${option}</span>
+                            </li>
+                        `).join('')}
+                    </ul>
+                    <div class="navigation">
+                        <button class="btn" onclick="previousQuestion()" 
+                            ${currentQuestion === 0 ? 'disabled' : ''}>
+                            ← Previous
+                        </button>
+                        <button class="btn" onclick="nextQuestion()">
+                            ${currentQuestion === questions.length - 1 ? 'Finish Test' : 'Next →'}
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            updateProgress();
+        }
 
-    // Display initial times
-    for (const p in parts) updateTimerDisplay(p);
+        function selectOption(index) {
+            userAnswers[currentQuestion] = index;
+            const options = document.querySelectorAll('.option');
+            options.forEach((opt, i) => {
+                opt.classList.toggle('selected', i === index);
+                const radio = opt.querySelector('input[type="radio"]');
+                radio.checked = (i === index);
+            });
+        }
 
-    /*****************************
-     * Grading, reveal answers & UI
-     *****************************/
-    function gradeAll() {
-      const user = {};
-      let score = 0;
-      const total = Object.keys(key).length;
-      for (const q in key) {
-        user[q] = getValue(q) || '';
-        if (String(user[q]).trim().toLowerCase() === String(key[q]).toLowerCase()) score++;
-      }
-      return {score, total, user};
-    }
+        function nextQuestion() {
+            if (currentQuestion < questions.length - 1) {
+                const nextQuestion = currentQuestion + 1;
+                const currentPartNum = questions[currentQuestion].part;
+                const nextPartNum = questions[nextQuestion].part;
+                
+                if (nextPartNum !== currentPartNum) {
+                    showPartIntro(nextPartNum);
+                } else {
+                    currentQuestion++;
+                    showQuestion();
+                }
+            } else {
+                showResults();
+            }
+        }
 
-    function escapeHTML(s) {
-      if (!s && s !== '') return '';
-      return String(s).replace(/[&<>"']/g, function(m){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m]; });
-    }
+        function previousQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                showQuestion();
+            }
+        }
 
-    function generateAnswersHTML(user) {
-      const lines = [];
-      for (const q in key) {
-        const correct = key[q];
-        const u = user[q] || '—';
-        const ok = String(u).toLowerCase() === String(correct).toLowerCase();
-        // humanize some keys (p1->Passage D Q1 etc). But keep simple.
-        lines.push(`<div style="margin-bottom:6px;"><strong>${q.toUpperCase()}.</strong> Tu: ${escapeHTML(u)} — ${ok ? '<span class="correct">Correcto</span>' : '<span class="wrong">Incorrecto</span>'} ${ok ? '' : ' — Respuesta: '+escapeHTML(correct)}</div>`);
-      }
-      return lines.join('');
-    }
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
 
-    document.getElementById('submitBtn').addEventListener('click', function(){
-      // before grading, save answers
-      saveAnswersToStorage();
-      const res = gradeAll();
-      const percent = Math.round((res.score / res.total) * 100);
-      const div = document.getElementById('result');
-      div.style.display = 'block';
-      div.innerHTML = `<strong>Resultado:</strong> ${res.score} / ${res.total} — <strong>${percent}%</strong>
-        <div class="small" style="margin-top:8px">Interpretación: esta es una simulación. Practica tiempo y comprensión.</div>`;
-      const reveal = document.getElementById('reveal').checked;
-      const ansDiv = document.getElementById('answers');
-      if (reveal) {
-        ansDiv.style.display = 'block';
-        ansDiv.innerHTML = generateAnswersHTML(res.user);
-        ansDiv.scrollIntoView({behavior:'smooth', block:'start'});
-      } else {
-        ansDiv.style.display = 'none';
-        ansDiv.innerHTML = '';
-      }
-    });
+        function showResults() {
+            clearInterval(timerInterval);
+            const totalTime = Math.floor((Date.now() - startTime) / 1000);
+            const minutes = Math.floor(totalTime / 60);
+            const seconds = totalTime % 60;
+            
+            let correct = 0;
+            const resultDetails = questions.map((q, index) => {
+                const isCorrect = userAnswers[index] === q.correct;
+                if (isCorrect) correct++;
+                
+                return `
+                    <div class="result-item ${isCorrect ? 'correct' : 'incorrect'}">
+                        <strong>Question ${index + 1} (Part ${q.part}):</strong> ${q.question}<br>
+                        <span style="color: ${isCorrect ? '#4caf50' : '#f44336'};">
+                            ${isCorrect ? '✓ Correct' : '✗ Incorrect'}
+                        </span><br>
+                        ${!isCorrect ? `
+                            <span style="color: #666;">Your answer: ${q.options[userAnswers[index]] || 'Not answered'}</span><br>
+                            <span style="color: #4caf50;">Correct answer: ${q.options[q.correct]}</span>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
 
-    // Reset form (not storage)
-    document.getElementById('resetBtn').addEventListener('click', function(){
-      if (!confirm('Resetear formulario (no borrará el guardado local a menos que pulses "Borrar guardado")?')) return;
-      document.getElementById('testForm').reset();
-      // unlock all parts
-      for (const p in parts) setDisabledForQuestions(parts[p], false);
-      // reset timers
-      for (const p in parts) resetTimer(p);
-      document.getElementById('result').style.display='none';
-      document.getElementById('answers').style.display='none';
-    });
+            const percentage = Math.round((correct / questions.length) * 100);
+            let level = '';
+            if (percentage >= 90) level = 'Excellent! CLB 10+';
+            else if (percentage >= 80) level = 'Very Good! CLB 9';
+            else if (percentage >= 70) level = 'Good! CLB 7-8';
+            else if (percentage >= 60) level = 'Satisfactory CLB 5-6';
+            else level = 'Needs Improvement';
 
-    /*****************************
-     * Descarga del HTML actual
-     *****************************/
-    document.getElementById('downloadBtn').addEventListener('click', function(){
-      // Generate current HTML (serialize document). We'll create a minimal wrapper containing current HTML of <body>.
-      // For simplicity, we'll download the current full page's HTML (outerHTML).
-      const doctype = '<!doctype html>\n';
-      const html = document.documentElement.outerHTML;
-      const blob = new Blob([doctype + html], {type:'text/html;charset=utf-8'});
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'celpip_reading_simulador_avanzado.html';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-    });
+            document.getElementById('content').innerHTML = `
+                <div class="results-screen">
+                    <h2 style="color: #1e3c72; font-size: 2.5em;">Test Complete!</h2>
+                    <div class="score-circle">
+                        ${correct}/${questions.length}
+                        <small>${percentage}%</small>
+                    </div>
+                    <h3 style="color: #667eea; margin: 20px 0;">${level}</h3>
+                    <p style="font-size: 1.1em; color: #666;">
+                        Time taken: ${minutes} minutes ${seconds} seconds
+                    </p>
+                    
+                    <div class="results-details">
+                        <h3>Detailed Results by Part:</h3>
+                        ${[1, 2, 3, 4].map(part => {
+                            const partQuestions = questions.filter(q => q.part === part);
+                            const partCorrect = partQuestions.filter((q, idx) => {
+                                const globalIdx = questions.indexOf(q);
+                                return userAnswers[globalIdx] === q.correct;
+                            }).length;
+                            return `
+                                <div style="background: white; padding: 15px; margin: 10px 0; border-radius: 5px;">
+                                    <strong>Part ${part}: ${partQuestions[0].partName}</strong><br>
+                                    Score: ${partCorrect}/${partQuestions.length} (${Math.round(partCorrect/partQuestions.length*100)}%)
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
 
-    /*****************************
-     * Inicialización: cargar guardado si existe
-     *****************************/
-    window.addEventListener('load', function(){
-      loadAnswersFromStorage();
-      // show initial save state
-      const raw = localStorage.getItem(STORAGE_KEY);
-      setSaveStatus(raw ? 'Guardado disponible' : 'No hay guardado');
-    });
-
-    /*****************************
-     * Auto save on unload (just in case)
-     *****************************/
-    window.addEventListener('beforeunload', function(){
-      saveAnswersToStorage();
-    });
-
-    /*****************************
-     * Al cargar, desbloquear todo (por seguridad)
-     *****************************/
-    for (const p in parts) setDisabledForQuestions(parts[p], false);
-
-  </script>
+                    <div class="results-details">
+                        <h3>Question-by-Question Review:</h3>
+                        ${resultDetails}
+                    </div>
+                    
+                    <button class="btn" onclick="location.reload()">Take Test Again</button>
+                </div>
+            `;
+            
+            document.getElementById('progressBar').style.width = '100%';
+        }
+    </script>
 </body>
 </html>
